@@ -560,7 +560,6 @@ const THREE_NS = THREE;
    جسم الوكيل نصف قطر 0.22 وارتفاع 0.95، حلقة 0.42، زوم 0.85–1.35.
    مفيش حركة تلقائية.
    ============================================================ */
-import * as THREE from './vendor/three.module.min.js';
 
 const STATE_HEX = {
   work: 0x2ECC8F, review: 0xF5B544, blocked: 0xFF6B6B,
@@ -1640,8 +1639,9 @@ function init() {
     f.reset(); f.elements.state.value = 'idle';
   });
 
-  // font switch
-  $('#fontSeg').addEventListener('click', e => {
+  // font switch (optional panel)
+  const fontSeg = $('#fontSeg');
+  if (fontSeg) fontSeg.addEventListener('click', e => {
     const b = e.target.closest('[data-font]');
     if (!b) return;
     data.font = b.dataset.font;
