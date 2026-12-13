@@ -6,9 +6,7 @@
 <meta name="theme-color" content="#0B1B31">
 <title>شركة جوكر</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='5' fill='%230B1B31'/%3E%3Cpath fill='%23F2D57E' d='M3 8.2l3.6 2.1L9.7 5l2.3 3.9L14.3 5l3.1 5.3L21 8.2l-1.5 9.3H4.5L3 8.2z'/%3E%3C/svg%3E">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alexandria:wght@300;400;500;600;700;800&family=IBM+Plex+Sans+Arabic:wght@300;400;500;600;700&family=Noto+Kufi+Arabic:wght@400;500;600;700;800&family=Almarai:wght@300;400;700;800&display=swap">
+<link rel="stylesheet" href="assets/fonts/fonts.css">
 <style>
 /* ============================================================
    شركة جوكر — dashboard
@@ -301,6 +299,44 @@ body.sheet-open .toast.show{transform:translate(-50%,0)}
   .iso .token{transition:none}
 }
 
+
+/* ---------- الشات: قايمة ومحادثة ---------- */
+.conv-list{display:flex;flex-direction:column;gap:8px}
+.conv-row{display:flex;align-items:center;gap:12px;background:var(--surface);border:1px solid var(--line);
+  border-radius:var(--r-card);padding:12px 14px;text-align:right;width:100%;transition:background var(--d-fast) var(--e-norm)}
+.conv-row:active{background:var(--hover)}
+.conv-row .avatar{width:46px;height:46px;flex:0 0 46px;border-radius:14px;font-size:20px}
+.conv-main{flex:1 1 auto;min-width:0}
+.conv-top{display:flex;align-items:baseline;justify-content:space-between;gap:8px}
+.conv-name{font-family:var(--font-display);font-weight:700;font-size:16px;line-height:24px}
+.conv-time{font-size:11.5px;line-height:16px;color:var(--text3)}
+.conv-prev{font-size:13px;line-height:21px;color:var(--text3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:2px}
+.conv-meta{display:flex;align-items:center;gap:6px;flex:0 0 auto}
+.unread{min-width:20px;height:20px;padding:0 6px;border-radius:999px;background:var(--gold);color:var(--onGold);
+  font-size:11px;font-weight:700;display:flex;align-items:center;justify-content:center}
+.tag{font-size:10.5px;line-height:14px;padding:2px 7px;border-radius:999px;border:1px solid var(--line2);color:var(--text3)}
+.tag.real{color:#5EE7B2;border-color:#1E5A45;background:#0E2E25}
+.tag.model{color:#9CCBFF;border-color:#25456B;background:#122A44}
+.tag.none{color:var(--s-off-tx);border-color:#2A3B52;background:var(--s-off-bg)}
+
+.conv-head{display:flex;align-items:center;gap:10px;padding:6px 0 12px;position:sticky;top:56px;z-index:20;
+  background:linear-gradient(180deg,rgba(11,27,49,.98),rgba(11,27,49,.85) 80%,rgba(11,27,49,0));backdrop-filter:blur(10px)}
+.conv-head .avatar{width:44px;height:44px;flex:0 0 44px;border-radius:14px;font-size:19px}
+.conv-title{flex:1 1 auto;min-width:0}
+.conv-tag{font-size:11.5px;line-height:17px;color:var(--text3)}
+.conv-body{display:flex;flex-direction:column;gap:8px;padding:8px 2px 16px;min-height:46vh}
+.day-sep{align-self:center;font-size:11px;line-height:16px;color:var(--text3);background:var(--inner);
+  border:1px solid var(--line);border-radius:999px;padding:3px 10px;margin:8px 0 2px}
+.conv-body .msg{max-width:82%}
+.conv-empty{margin:auto;text-align:center;color:var(--text3);font-size:13px;line-height:22px;padding:24px}
+.conv-composer{position:sticky;bottom:calc(72px + env(safe-area-inset-bottom));display:flex;gap:8px;
+  padding:10px 0 8px;background:linear-gradient(0deg,rgba(7,17,31,.98),rgba(7,17,31,.75) 70%,rgba(7,17,31,0))}
+.conv-composer input{flex:1 1 auto;height:46px;border-radius:var(--r-btn);border:1px solid var(--line2);background:var(--inner);
+  color:var(--text);font-size:16px;padding:0 14px;outline:none}
+.conv-composer input:focus{border-color:var(--gold);box-shadow:0 0 0 3px rgba(217,180,74,.14)}
+.conv-composer .btn{flex:0 0 auto}
+@media (min-width:640px){ .conv-body{min-height:52vh} .conv-composer{bottom:12px} }
+
 </style>
 <script>
   window.__errs = [];
@@ -352,6 +388,27 @@ body.sheet-open .toast.show{transform:translate(-50%,0)}
     <section class="view" id="view-team">
       <div class="section-head"><h2 class="h2">الفريق</h2><span class="count num" id="teamCount"></span></div>
       <div class="cards" id="teamCards"></div>
+    </section>
+
+    <!-- ================= الشات ================= -->
+    <section class="view" id="view-chats">
+      <div class="section-head"><h2 class="h2">الشات</h2><span class="count" id="chatsHint">كل وكيل في محادثة</span></div>
+      <div class="conv-list" id="convList"></div>
+    </section>
+
+    <section class="view" id="view-conv">
+      <div class="conv-head">
+        <button class="icon-btn" id="convBack" aria-label="رجوع">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 6l6 6-6 6"/></svg>
+        </button>
+        <div class="avatar" id="convAvatar">ك</div>
+        <div class="conv-title"><div class="card-title" id="convName">—</div><div class="conv-tag" id="convTag">—</div></div>
+      </div>
+      <div class="conv-body" id="convBody"></div>
+      <form class="conv-composer" id="convForm" autocomplete="off">
+        <input name="msg" type="text" placeholder="اكتب رسالة" maxlength="300">
+        <button class="btn primary small" type="submit">ابعت</button>
+      </form>
     </section>
 
     <!-- ================= السجل ================= -->
@@ -419,6 +476,10 @@ body.sheet-open .toast.show{transform:translate(-50%,0)}
     <button class="tab" data-view="team">
       <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="9" cy="8" r="3.2"/><path d="M2.8 20c0-3.4 2.8-5.6 6.2-5.6s6.2 2.2 6.2 5.6"/><circle cx="17.5" cy="9.5" r="2.4"/><path d="M15.5 14.6c3 .2 5.7 2.2 5.7 5.4"/></svg>
       <span>الفريق</span>
+    </button>
+    <button class="tab" data-view="chats">
+      <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M20.5 12.2c0 4-3.8 7.2-8.5 7.2-1 0-2-.14-2.9-.4L4 20.5l1.3-3.6C4.1 15.6 3.5 14 3.5 12.2c0-4 3.8-7.2 8.5-7.2s8.5 3.2 8.5 7.2z"/></svg>
+      <span>الشات</span>
     </button>
     <button class="tab" data-view="feed">
       <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M4 6h16M4 12h16M4 18h10"/><circle cx="19.5" cy="18" r="1.6" fill="currentColor" stroke="none"/></svg>
@@ -1034,6 +1095,8 @@ async function pullThread() {
     if (added) {
       data.agents.forEach(a => a.chat.sort((x, y) => x.ts - y.ts));
       save(); renderCards(); renderChat();
+      if (currentConv) renderConv();
+      renderConvList();
     }
     return j;
   } catch (e) {
@@ -1044,7 +1107,7 @@ async function pullThread() {
 
 function startPolling() {
   stopPolling();
-  pollTimer = setInterval(() => { if (currentId) pullThread(); }, 3000);
+  pollTimer = setInterval(() => { if (currentId || currentConv) pullThread(); }, 3000);
 }
 function stopPolling() {
   if (pollTimer) { clearInterval(pollTimer); pollTimer = null; }
@@ -1141,7 +1204,7 @@ function renderManager() {
 
 function renderAll() {
   document.documentElement.dataset.font = data.font;
-  renderCards(); renderStrip(); renderFeed(); renderManager();
+  renderCards(); renderStrip(); renderFeed(); renderManager(); renderConvList();
   if (office) office.setAgents(data.agents);
   updateSub();
 }
@@ -1207,6 +1270,7 @@ function refreshOfficeLabels() {
 
 /* ---------------- sheet ---------------- */
 let currentId = null;
+let currentConv = null;
 function openSheet(id, fromOffice) {
   const a = agentById(id);
   if (!a) return;
@@ -1283,6 +1347,88 @@ function renderHistory() {
   ).join('') : '<div class="empty">مفيش سجل للوكيل ده لسه</div>';
 }
 
+/* ---------------- الشات: قايمة ومحادثة ---------------- */
+function lastMsg(a) { return a.chat.length ? a.chat[a.chat.length - 1] : null; }
+function unreadCount(a) {
+  const r = (data.read && data.read[a.id]) || 0;
+  return a.chat.filter(m => m.from !== 'user' && m.ts > r).length;
+}
+function tagFor(a) {
+  const last = [...a.chat].reverse().find(m => m.from === 'real' || m.from === 'model');
+  if (!last) return '<span class="tag none">مفيش رد لسه</span>';
+  return last.from === 'real' ? '<span class="tag real">رد حقيقي</span>' : '<span class="tag model">موديل</span>';
+}
+
+function renderConvList() {
+  const el = $('#convList'); if (!el) return;
+  el.innerHTML = data.agents.map(a => {
+    const m = lastMsg(a);
+    const n = unreadCount(a);
+    const prev = m ? (m.from === 'user' ? 'انت: ' : '') + m.text : 'ابدأ الكلام مع ' + a.name;
+    return `<button class="conv-row" data-conv="${a.id}">
+      <div class="avatar">${esc(initial(a))}</div>
+      <div class="conv-main">
+        <div class="conv-top"><span class="conv-name">${esc(a.name)}</span><span class="conv-time num" dir="ltr">${m ? iso(m.ts) : ''}</span></div>
+        <div class="conv-prev">${esc(prev)}</div>
+      </div>
+      <div class="conv-meta">${n ? `<span class="unread num">${n}</span>` : ''}${tagFor(a)}</div>
+    </button>`;
+  }).join('');
+}
+
+function dayKey(ts) { const d = new Date(ts); return d.getFullYear() + '-' + d.getMonth() + '-' + d.getDate(); }
+function dayLabel(ts) {
+  const now = new Date(), d = new Date(ts);
+  const same = (a, b) => a.getFullYear() === b.getFullYear() && a.getMonth() === b.getMonth() && a.getDate() === b.getDate();
+  if (same(d, now)) return 'اليوم';
+  const y = new Date(now.getTime() - 86400000);
+  if (same(d, y)) return 'امبارح';
+  return d.toLocaleDateString('ar-EG', { day: 'numeric', month: 'long' });
+}
+
+function renderConv() {
+  const a = agentById(currentConv); if (!a) return;
+  $('#convName').textContent = a.name;
+  $('#convAvatar').textContent = initial(a);
+  $('#convTag').innerHTML = (a.role ? esc(a.role) + ' · ' : '') + tagFor(a);
+  const box = $('#convBody');
+  if (!a.chat.length) {
+    box.innerHTML = '<div class="conv-empty">مفيش رسائل لسه.<br>اكتب أول رسالة، وهتتسجل في نفس ثريد ' + esc(a.name) + '.</div>';
+    return;
+  }
+  let html = '', lastDay = '';
+  for (const m of a.chat) {
+    const k = dayKey(m.ts);
+    if (k !== lastDay) { html += `<div class="day-sep">${dayLabel(m.ts)}</div>`; lastDay = k; }
+    if (m.from === 'sys') { html += `<div class="msg sys">${esc(m.text)}</div>`; continue; }
+    const mine = m.from === 'user';
+    const tag = m.from === 'real' ? ' · رد حقيقي' : m.from === 'model' ? ' · موديل' : '';
+    html += `<div class="msg ${mine ? 'me' : 'them'}"><span class="who">${mine ? 'جوكر' : esc(a.name) + tag}<span class="time num" dir="ltr">${iso(m.ts)}</span></span>${esc(m.text)}</div>`;
+  }
+  box.innerHTML = html;
+  box.scrollTop = box.scrollHeight;
+  requestAnimationFrame(() => { box.scrollTop = box.scrollHeight; window.scrollTo(0, 0); });
+}
+
+function openConv(id) {
+  const a = agentById(id); if (!a) return;
+  currentConv = id;
+  data.read = data.read || {}; data.read[id] = Date.now(); save();
+  $$('.tab').forEach(x => x.classList.toggle('is-active', x.dataset.view === 'chats'));
+  $$('.view').forEach(v => v.classList.toggle('is-active', v.id === 'view-conv'));
+  renderConv();
+  window.scrollTo(0, 0);
+  startPolling(); pullThread();
+}
+
+function closeConv() {
+  currentConv = null;
+  stopPolling();
+  $$('.view').forEach(v => v.classList.toggle('is-active', v.id === 'view-chats'));
+  $$('.tab').forEach(x => x.classList.toggle('is-active', x.dataset.view === 'chats'));
+  renderConvList();
+}
+
 /* ---------------- actions ---------------- */
 function setState(id, st) {
   const a = agentById(id); if (!a || !STATES[st] || a.state === st) return;
@@ -1317,8 +1463,10 @@ function delTask(tid) {
   save(); renderTasks(); renderCards();
 }
 
-async function sendChat(text) {
-  const a = agentById(currentId); if (!a) return;
+function sendChat(text) { return sendTo(currentId, text); }
+
+async function sendTo(agentId, text) {
+  const a = agentById(agentId); if (!a) return;
   const clientId = 'p' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
   a.chat.push({ id: clientId, ts: Date.now(), from: 'user', text });
   save(); renderChat();
@@ -1342,6 +1490,7 @@ async function sendChat(text) {
     save();
   }
   renderChat();
+  if (currentConv) renderConv();
   pullThread();
 }
 
@@ -1374,6 +1523,21 @@ function init() {
   document.documentElement.dataset.font = data.font;
   renderAll();
   bootOffice();
+
+  // chats
+  $('#convList').addEventListener('click', e => {
+    const row = e.target.closest('[data-conv]');
+    if (row) openConv(row.dataset.conv);
+  });
+  $('#convBack').addEventListener('click', closeConv);
+  $('#convForm').addEventListener('submit', e => {
+    e.preventDefault();
+    const inp = e.target.elements.msg;
+    const v = inp.value.trim();
+    if (!v || !currentConv) return;
+    inp.value = '';
+    sendTo(currentConv, v);
+  });
 
   // tabs
   $$('.tab').forEach(t => t.addEventListener('click', () => {
