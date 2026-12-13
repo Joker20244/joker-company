@@ -1048,8 +1048,24 @@ const agentById = id => data.agents.find(a => a.id === id);
 /* ---------------- الشات الحقيقي (Worker /app) ---------------- */
 const API = 'https://joker-orders.17yh2h.workers.dev';
 const THREAD_KEY = 'joker-company-thread-v1';
+const THREADS_KEY = 'joker-company-threads-v1';
 let threadId = null;
 try { threadId = localStorage.getItem(THREAD_KEY) || null; } catch (e) { threadId = null; }
+/* كل الثريدات اللي الجهاز ده استخدمها — بنقراها كلها عشان أي رد في أي ثريد يظهر */
+let threadIds = [];
+try {
+  const saved = JSON.parse(localStorage.getItem(THREADS_KEY) || '[]');
+  if (Array.isArray(saved)) threadIds = saved.filter(x => typeof x === 'string' && x.length > 8);
+} catch (e) { threadIds = []; }
+if (threadId && threadIds.indexOf(threadId) < 0) threadIds.push(threadId);
+function saveThreadIds() {
+  try { localStorage.setItem(THREADS_KEY, JSON.stringify(threadIds.slice(-8))); } catch (e) {}
+}
+function addThreadId(id) {
+  if (!id || threadIds.indexOf(id) >= 0) return;
+  threadIds.push(id); saveThreadIds();
+}
+saveThreadIds();
 let apiState = 'idle'; // idle | live | down
 let pollTimer = null;
 let livePresence = [];
@@ -1067,6 +1083,7 @@ async function ensureThread() {
   if (!j.ok || !j.id) throw new Error(j.error || 'mint_failed');
   threadId = j.id;
   try { localStorage.setItem(THREAD_KEY, threadId); } catch (e) {}
+  addThreadId(threadId);
   return threadId;
 }
 
@@ -1105,11 +1122,24 @@ function mergeServerMsgs(list) {
 async function pullThread() {
   try {
     const t = await ensureThread();
-    const j = await api('/app/thread?t=' + encodeURIComponent(t) + '&limit=120');
-    if (!j.ok) throw new Error(j.error || 'read_failed');
-    apiState = 'live';
-    livePresence = j.presence || [];
-    const added = mergeServerMsgs(j.msgs || []);
+    if (threadIds.indexOf(t) < 0) addThreadId(t);
+    const ids = threadIds.slice(-8);
+    const reads = await Promise.all(ids.map(id =>
+      api('/app/thread?t=' + encodeURIComponent(id) + '&limit=120').catch(() => null)
+    ));
+    let j = null, added = 0, alive = 0;
+    for (let i = 0; i < reads.length; i++) {
+      const r = reads[i];
+      if (!r) continue;
+      if (r.ok) { alive++; if (!j) j = r; added += mergeServerMsgs(r.msgs || []); }
+      else if (r.error === 'no_thread') {
+        const dead = ids[i];
+        threadIds = threadIds.filter(x => x !== dead); saveThreadIds();
+        if (dead === threadId) { threadId = null; try { localStorage.removeItem(THREAD_KEY); } catch (e) {} }
+      }
+    }
+    if (!alive) throw new Error('read_failed');
+    livePresence = (j && j.presence) || [];
     if (added) {
       data.agents.forEach(a => a.chat.sort((x, y) => x.ts - y.ts));
       save(); renderCards(); renderChat();
@@ -1343,12 +1373,15 @@ function renderChat() {
   const grew = sig !== chatSig; chatSig = sig;
   const lastReal = [...a.chat].reverse().find(m => m.from === 'real');
   const note = $('#chatNote');
+  const canAnswer = agentKey(a) === 'koshary';
   if (apiState === 'down') {
     note.textContent = 'مفيش اتصال بالسيرفر دلوقتي — رسايلك بتتسجل على جهازك، وهتتبعت أول ما الاتصال يرجع.';
+  } else if (!canAnswer) {
+    note.textContent = 'الوكيل ده مش بيرد من هنا لسه. رسايلك بتتسجل في الثريد ومحدش بيرد عليها دلوقتي.';
   } else if (lastReal) {
-    note.textContent = 'كشري بيرد رد حقيقي من هنا (آخر رد ' + rel(lastReal.ts) + '). برعي وموس بيردوا «موديل» لحد ما يتوصلوا.';
+    note.textContent = 'كشري بيرد رد حقيقي من هنا (آخر رد ' + rel(lastReal.ts) + ').';
   } else {
-    note.textContent = 'الشات على السيرفر. كشري بيرد رد حقيقي لما البريدج شغال، وبرعي وموس «موديل».';
+    note.textContent = 'الشات على السيرفر. كشري بيرد رد حقيقي لما البريدج شغال.';
   }
   const box = $('#chatThread');
   box.innerHTML = a.chat.length ? a.chat.map(m => {
@@ -1385,7 +1418,7 @@ function unreadCount(a) {
 }
 function tagFor(a) {
   const last = [...a.chat].reverse().find(m => m.from === 'real' || m.from === 'model');
-  if (!last) return '<span class="tag none">مفيش رد لسه</span>';
+  if (!last) return '<span class="tag none">' + (agentKey(a) === 'koshary' ? 'مفيش رد لسه' : 'مش بيرد من هنا لسه') + '</span>';
   return last.from === 'real' ? '<span class="tag real">رد حقيقي</span>' : '<span class="tag model">موديل</span>';
 }
 
@@ -1513,12 +1546,23 @@ async function sendTo(agentId, text) {
   save(); renderChat();
   if (currentConv) renderConv();
   try {
-    const t = await ensureThread();
-    const j = await api('/app/post', {
+    let t = await ensureThread();
+    let j = await api('/app/post', {
       method: 'POST',
       headers: { 'content-type': 'application/json', 'x-k7-thread': t },
       body: JSON.stringify({ agent: agentKey(a), text, clientId, needsMain: true })
     });
+    if (!j.ok && (j.error === 'no_thread' || j.error === 'not_found')) {
+      /* الثريد القديم مات: بنعمل واحد جديد ونبعت تاني بدل ما الرسالة تضيع */
+      threadIds = threadIds.filter(x => x !== t); saveThreadIds();
+      threadId = null; try { localStorage.removeItem(THREAD_KEY); } catch (e) {}
+      t = await ensureThread();
+      j = await api('/app/post', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json', 'x-k7-thread': t },
+        body: JSON.stringify({ agent: agentKey(a), text, clientId, needsMain: true })
+      });
+    }
     if (!j.ok) throw new Error(j.error || 'post_failed');
     apiState = 'live';
     if (j.id && j.id !== clientId) {
@@ -1723,6 +1767,9 @@ function init() {
   if (document.fonts && document.fonts.ready) {
     document.fonts.ready.then(() => refreshOfficeLabels());
   }
+  /* سحب خفيف في الخلفية: الردود بتوصل حتى لو مش فاتح ثريد، والقايمة بتتحدّث */
+  if (threadId) pullThread();
+  setInterval(() => { if (!currentId && !currentConv) pullThread(); }, 15000);
   setInterval(() => { if (!currentId) return; }, 60000);
 }
 
