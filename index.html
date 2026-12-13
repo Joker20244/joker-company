@@ -1083,7 +1083,11 @@ function mergeServerMsgs(list) {
   for (const m of list) {
     const a = data.agents.find(x => agentKey(x) === m.agent) || data.agents[0];
     if (!a) continue;
-    if (a.chat.some(c => c.id === m.id)) continue;
+    const mine = a.chat.find(c => c.id === m.id);
+    if (mine) {
+      if (typeof m.relayed === 'boolean' && mine.relayed !== m.relayed) { mine.relayed = m.relayed; added++; }
+      continue;
+    }
     a.chat.push({
       id: m.id,
       ts: m.at || Date.now(),
