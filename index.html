@@ -1495,7 +1495,7 @@ async function sendTo(agentId, text) {
     const j = await api('/app/post', {
       method: 'POST',
       headers: { 'content-type': 'application/json', 'x-k7-thread': t },
-      body: JSON.stringify({ agent: agentKey(a), text, clientId, needsMain: agentKey(a) === 'koshary' })
+      body: JSON.stringify({ agent: agentKey(a), text, clientId, needsMain: true })
     });
     if (!j.ok) throw new Error(j.error || 'post_failed');
     apiState = 'live';
