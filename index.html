@@ -337,6 +337,10 @@ body.sheet-open .toast.show{transform:translate(-50%,0)}
 .conv-composer .btn{flex:0 0 auto}
 @media (min-width:640px){ .conv-body{min-height:52vh} .conv-composer{bottom:12px} }
 
+.live-dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--s-work);margin-inline-end:5px;vertical-align:middle}
+.msg-state{align-self:flex-start;font-size:11px;line-height:16px;color:var(--text3);margin:-4px 6px 4px;display:flex;align-items:center;gap:5px}
+.msg-state::before{content:'';width:5px;height:5px;border-radius:50%;background:var(--gold);opacity:.8}
+
 </style>
 <script>
   window.__errs = [];
@@ -1043,6 +1047,7 @@ let threadId = null;
 try { threadId = localStorage.getItem(THREAD_KEY) || null; } catch (e) { threadId = null; }
 let apiState = 'idle'; // idle | live | down
 let pollTimer = null;
+let livePresence = [];
 
 async function api(path, opts) {
   const r = await fetch(API + path, Object.assign({ headers: {} }, opts || {}));
@@ -1078,6 +1083,7 @@ function mergeServerMsgs(list) {
       ts: m.at || Date.now(),
       from: m.kind === 'real' ? 'real' : 'user',
       text: m.text,
+      relayed: !!m.relayed,
       remote: true
     });
     added++;
@@ -1091,6 +1097,7 @@ async function pullThread() {
     const j = await api('/app/thread?t=' + encodeURIComponent(t) + '&limit=120');
     if (!j.ok) throw new Error(j.error || 'read_failed');
     apiState = 'live';
+    livePresence = j.presence || [];
     const added = mergeServerMsgs(j.msgs || []);
     if (added) {
       data.agents.forEach(a => a.chat.sort((x, y) => x.ts - y.ts));
@@ -1390,7 +1397,9 @@ function renderConv() {
   const a = agentById(currentConv); if (!a) return;
   $('#convName').textContent = a.name;
   $('#convAvatar').textContent = initial(a);
-  $('#convTag').innerHTML = (a.role ? esc(a.role) + ' · ' : '') + tagFor(a);
+  const live = (livePresence || []).some(p => p.member === agentKey(a));
+  $('#convTag').innerHTML = (a.role ? esc(a.role) + ' · ' : '') +
+    (live ? '<span class="live-dot"></span>متصل دلوقتي · ' : '') + tagFor(a);
   const box = $('#convBody');
   if (!a.chat.length) {
     box.innerHTML = '<div class="conv-empty">مفيش رسائل لسه.<br>اكتب أول رسالة، وهتتسجل في نفس ثريد ' + esc(a.name) + '.</div>';
@@ -1404,6 +1413,10 @@ function renderConv() {
     const mine = m.from === 'user';
     const tag = m.from === 'real' ? ' · رد حقيقي' : m.from === 'model' ? ' · موديل' : '';
     html += `<div class="msg ${mine ? 'me' : 'them'}"><span class="who">${mine ? 'جوكر' : esc(a.name) + tag}<span class="time num" dir="ltr">${iso(m.ts)}</span></span>${esc(m.text)}</div>`;
+  }
+  const last = a.chat[a.chat.length - 1];
+  if (last && last.from === 'user') {
+    html += `<div class="msg-state">${last.relayed ? 'وصلت لـ' + esc(a.name) : 'اتبعتت'}</div>`;
   }
   box.innerHTML = html;
   box.scrollTop = box.scrollHeight;
