@@ -1471,7 +1471,9 @@ function renderConv() {
     const tag = m.from === 'real' ? ' · رد حقيقي' : m.from === 'model' ? ' · موديل' : '';
     html += `<div class="msg ${mine ? 'me' : 'them'}"><span class="who">${mine ? 'جوكر' : esc(a.name) + tag}<span class="time num" dir="ltr">${iso(m.ts)}</span></span>${esc(m.text)}</div>`;
     if (m === lastUser) {
-      html += `<div class="msg-state">${m.relayed ? 'وصلت لـ' + esc(a.name) : 'الحالة مش متاحة'}</div>`;
+      /* الرد اللي جاي بعدها دليل إنها وصلت، حتى لو البريدج ما علّمش الرسالة relayed */
+      const answered = m.relayed || a.chat.some(x => (x.from === 'real' || x.from === 'model') && x.ts > m.ts);
+      html += `<div class="msg-state">${answered ? 'وصلت لـ' + esc(a.name) : 'الحالة مش متاحة'}</div>`;
     }
   }
   const waitSince = pending[a.id];
