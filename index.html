@@ -1424,6 +1424,7 @@ function renderConv() {
     box.innerHTML = '<div class="conv-empty">مفيش رسائل لسه.<br>اكتب أول رسالة، وهتتسجل في نفس ثريد ' + esc(a.name) + '.</div>';
     return;
   }
+  const lastUser = [...a.chat].reverse().find(m => m.from === 'user');
   let html = '', lastDay = '';
   for (const m of a.chat) {
     const k = dayKey(m.ts);
@@ -1432,10 +1433,9 @@ function renderConv() {
     const mine = m.from === 'user';
     const tag = m.from === 'real' ? ' · رد حقيقي' : m.from === 'model' ? ' · موديل' : '';
     html += `<div class="msg ${mine ? 'me' : 'them'}"><span class="who">${mine ? 'جوكر' : esc(a.name) + tag}<span class="time num" dir="ltr">${iso(m.ts)}</span></span>${esc(m.text)}</div>`;
-  }
-  const last = a.chat[a.chat.length - 1];
-  if (last && last.from === 'user') {
-    html += `<div class="msg-state">${last.relayed ? 'وصلت لـ' + esc(a.name) : 'اتبعتت'}</div>`;
+    if (m === lastUser) {
+      html += `<div class="msg-state">${m.relayed ? 'وصلت لـ' + esc(a.name) : 'الحالة مش متاحة'}</div>`;
+    }
   }
   const waitSince = pending[a.id];
   if (waitSince && Date.now() - waitSince < 90000) {
