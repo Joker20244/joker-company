@@ -975,6 +975,81 @@ function save() {
 }
 const agentById = id => data.agents.find(a => a.id === id);
 
+/* ---------------- الشات الحقيقي (Worker /app) ---------------- */
+const API = 'https://joker-orders.17yh2h.workers.dev';
+const THREAD_KEY = 'joker-company-thread-v1';
+let threadId = null;
+try { threadId = localStorage.getItem(THREAD_KEY) || null; } catch (e) { threadId = null; }
+let apiState = 'idle'; // idle | live | down
+let pollTimer = null;
+
+async function api(path, opts) {
+  const r = await fetch(API + path, Object.assign({ headers: {} }, opts || {}));
+  const j = await r.json().catch(() => ({ ok: false, error: 'bad_json' }));
+  return j;
+}
+
+async function ensureThread() {
+  if (threadId) return threadId;
+  const j = await api('/app/thread', { method: 'POST', headers: { 'content-type': 'application/json' }, body: '{}' });
+  if (!j.ok || !j.id) throw new Error(j.error || 'mint_failed');
+  threadId = j.id;
+  try { localStorage.setItem(THREAD_KEY, threadId); } catch (e) {}
+  return threadId;
+}
+
+function agentKey(a) {
+  // مفاتيح الوكيل على السيرفر
+  if (a.id === 'koshary') return 'koshary';
+  if (a.id === 'barei') return 'barei';
+  if (a.id === 'muse') return 'muse';
+  return 'koshary';
+}
+
+function mergeServerMsgs(list) {
+  let added = 0;
+  for (const m of list) {
+    const a = data.agents.find(x => agentKey(x) === m.agent) || data.agents[0];
+    if (!a) continue;
+    if (a.chat.some(c => c.id === m.id)) continue;
+    a.chat.push({
+      id: m.id,
+      ts: m.at || Date.now(),
+      from: m.kind === 'real' ? 'real' : 'user',
+      text: m.text,
+      remote: true
+    });
+    added++;
+  }
+  return added;
+}
+
+async function pullThread() {
+  try {
+    const t = await ensureThread();
+    const j = await api('/app/thread?t=' + encodeURIComponent(t) + '&limit=120');
+    if (!j.ok) throw new Error(j.error || 'read_failed');
+    apiState = 'live';
+    const added = mergeServerMsgs(j.msgs || []);
+    if (added) {
+      data.agents.forEach(a => a.chat.sort((x, y) => x.ts - y.ts));
+      save(); renderCards(); renderChat();
+    }
+    return j;
+  } catch (e) {
+    apiState = 'down';
+    return null;
+  }
+}
+
+function startPolling() {
+  stopPolling();
+  pollTimer = setInterval(() => { if (currentId) pullThread(); }, 3000);
+}
+function stopPolling() {
+  if (pollTimer) { clearInterval(pollTimer); pollTimer = null; }
+}
+
 function pushUpdate(agentId, state, text) {
   data.updates.unshift({ id: uid(), ts: Date.now(), agentId, state, text });
   if (data.updates.length > 300) data.updates.length = 300;
@@ -1151,6 +1226,8 @@ function openSheet(id, fromOffice) {
   wrap.hidden = false;
   requestAnimationFrame(() => wrap.classList.add('open'));
   document.body.style.overflow = 'hidden';
+  startPolling();
+  pullThread();
   document.body.classList.add('sheet-open');
 }
 
@@ -1160,6 +1237,7 @@ function closeSheet() {
   wrap.classList.remove('open');
   document.body.style.overflow = '';
   document.body.classList.remove('sheet-open');
+  stopPolling();
   if (office) office.setSelected(null);
   setTimeout(() => { wrap.hidden = true; wrap.classList.remove('closing'); currentId = null; }, 220);
 }
@@ -1178,10 +1256,20 @@ function renderTasks() {
 
 function renderChat() {
   const a = agentById(currentId); if (!a) return;
-  $('#chatNote').textContent = 'قناة محلية: اللي بتكتبه بيتسجل على جهازك. مفيش اتصال مباشر بـ' + a.name + ' من الداشبورد، فالرسالة مش بتوصله.';
+  const lastReal = [...a.chat].reverse().find(m => m.from === 'real');
+  const note = $('#chatNote');
+  if (apiState === 'down') {
+    note.textContent = 'مفيش اتصال بالسيرفر دلوقتي — رسايلك بتتسجل على جهازك، وهتتبعت أول ما الاتصال يرجع.';
+  } else if (lastReal) {
+    note.textContent = 'كشري بيرد رد حقيقي من هنا (آخر رد ' + rel(lastReal.ts) + '). برعي وموس بيردوا «موديل» لحد ما يتوصلوا.';
+  } else {
+    note.textContent = 'الشات على السيرفر. كشري بيرد رد حقيقي لما البريدج شغال، وبرعي وموس «موديل».';
+  }
   const box = $('#chatThread');
   box.innerHTML = a.chat.length ? a.chat.map(m => {
     if (m.from === 'sys') return `<div class="msg sys">${esc(m.text)}</div>`;
+    if (m.from === 'real') return `<div class="msg them"><span class="who">${esc(a.name)} · رد حقيقي <span class="time num" dir="ltr">${iso(m.ts)}</span></span>${esc(m.text)}</div>`;
+    if (m.from === 'model') return `<div class="msg them"><span class="who">${esc(a.name)} · موديل <span class="time num" dir="ltr">${iso(m.ts)}</span></span>${esc(m.text)}</div>`;
     return `<div class="msg me"><span class="who">جوكر <span class="time num" dir="ltr">${iso(m.ts)}</span></span>${esc(m.text)}</div>`;
   }).join('') : '<div class="msg sys">مفيش رسائل لسه.</div>';
   box.scrollTop = box.scrollHeight;
@@ -1229,14 +1317,32 @@ function delTask(tid) {
   save(); renderTasks(); renderCards();
 }
 
-function sendChat(text) {
+async function sendChat(text) {
   const a = agentById(currentId); if (!a) return;
-  a.chat.push({ id: uid(), ts: Date.now(), from: 'user', text });
-  if (!a.chatNoted) {
-    a.chat.push({ id: uid(), ts: Date.now(), from: 'sys', text: 'مفيش قناة توصيل لـ' + a.name + ' من هنا — الرسالة متسجلة على جهازك ومش هتوصله.' });
-    a.chatNoted = true;
-  }
+  const clientId = 'p' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+  a.chat.push({ id: clientId, ts: Date.now(), from: 'user', text });
   save(); renderChat();
+  try {
+    const t = await ensureThread();
+    const j = await api('/app/post', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json', 'x-k7-thread': t },
+      body: JSON.stringify({ agent: agentKey(a), text, clientId, needsMain: agentKey(a) === 'koshary' })
+    });
+    if (!j.ok) throw new Error(j.error || 'post_failed');
+    apiState = 'live';
+    if (j.id && j.id !== clientId) {
+      const mine = a.chat.find(m => m.id === clientId);
+      if (mine) mine.id = j.id;
+      save();
+    }
+  } catch (e) {
+    apiState = 'down';
+    a.chat.push({ id: uid(), ts: Date.now(), from: 'sys', text: 'الرسالة متسجلة على جهازك، مش اتبعتت للسيرفر: ' + (e.message || 'خطأ') });
+    save();
+  }
+  renderChat();
+  pullThread();
 }
 
 function addAgent(name, role, state) {
