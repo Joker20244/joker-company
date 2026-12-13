@@ -338,6 +338,13 @@ body.sheet-open .toast.show{transform:translate(-50%,0)}
 .conv-composer input:focus{border-color:var(--gold);box-shadow:0 0 0 3px rgba(217,180,74,.14)}
 .conv-composer .btn{flex:0 0 auto}
 @media (min-width:640px){ .conv-body{min-height:52vh} .conv-composer{bottom:12px} }
+@media (min-width:640px){
+  .sheet-scroll{scrollbar-width:thin;scrollbar-color:#2C4665 transparent}
+  .sheet-scroll::-webkit-scrollbar{width:8px}
+  .sheet-scroll::-webkit-scrollbar-track{background:transparent}
+  .sheet-scroll::-webkit-scrollbar-thumb{background:#2C4665;border-radius:999px}
+  .sheet-scroll::-webkit-scrollbar-thumb:hover{background:#3A5B82}
+}
 
 .live-dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--s-work);margin-inline-end:5px;vertical-align:middle}
 .msg-state{align-self:flex-start;font-size:11px;line-height:16px;color:var(--text3);margin:-4px 6px 4px;display:flex;align-items:center;gap:5px}
@@ -1349,10 +1356,16 @@ function renderChat() {
     if (m.from === 'model') return `<div class="msg them"><span class="who">${esc(a.name)} · موديل <span class="time num" dir="ltr">${iso(m.ts)}</span></span>${esc(m.text)}</div>`;
     return `<div class="msg me"><span class="who">جوكر <span class="time num" dir="ltr">${iso(m.ts)}</span></span>${esc(m.text)}</div>`;
   }).join('') : '<div class="msg sys">مفيش رسائل لسه.</div>';
-  if (grew && !$('#sheetWrap').hidden) {
-    const f = $('#chatForm');
-    if (f) f.scrollIntoView({ block: 'end', behavior: 'smooth' });
-  }
+  if (grew && !$('#sheetWrap').hidden) scrollChatIntoView();
+}
+
+function scrollChatIntoView() {
+  const thread = $('#chatThread'), form = $('#chatForm');
+  const sc = document.querySelector('.sheet-scroll');
+  const block = thread && thread.closest('.sheet-block');
+  if (!thread || !form || !sc || !block) return;
+  const fits = block.scrollHeight + 24 <= sc.clientHeight;
+  (fits ? block : form).scrollIntoView({ block: fits ? 'start' : 'end', behavior: 'smooth' });
 }
 
 function renderHistory() {
@@ -1589,7 +1602,7 @@ function init() {
       const act = e.target.closest('[data-act]');
       const id = card.dataset.agent;
       openSheet(id, true);
-      if (act && act.dataset.act === 'chat') setTimeout(() => { ($('#chatForm') || $('#chatThread'))?.scrollIntoView({ block: 'end', behavior: 'smooth' }); }, 280);
+      if (act && act.dataset.act === 'chat') setTimeout(scrollChatIntoView, 280);
     }
   });
 
