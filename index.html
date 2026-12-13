@@ -1,0 +1,1423 @@
+<!doctype html>
+<html lang="ar" dir="rtl" data-font="a">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0B1B31">
+<title>شركة جوكر</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='5' fill='%230B1B31'/%3E%3Cpath fill='%23F2D57E' d='M3 8.2l3.6 2.1L9.7 5l2.3 3.9L14.3 5l3.1 5.3L21 8.2l-1.5 9.3H4.5L3 8.2z'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alexandria:wght@300;400;500;600;700;800&family=IBM+Plex+Sans+Arabic:wght@300;400;500;600;700&family=Noto+Kufi+Arabic:wght@400;500;600;700;800&family=Almarai:wght@300;400;700;800&display=swap">
+<style>
+/* ============================================================
+   شركة جوكر — dashboard
+   tokens from the design pack (01-motion-spec.pdf)
+   ============================================================ */
+
+:root{
+  /* surfaces */
+  --bg0:#0B1B31; --bg1:#07111F; --surface:#0E1E33; --surface2:#132740; --inner:#0A1829;
+  --hover:#18304F; --line:#223A57; --line2:#315276;
+  /* gold */
+  --gold:#D9B44A; --gold-l:#F2D57E; --gold-d:#A97E1F; --onGold:#07111F;
+  /* text */
+  --text:#F7F3E8; --text2:#B9C4D3; --text3:#8FA0B5;
+  /* states */
+  --s-work:#2ECC8F; --s-work-bg:#0E2E25; --s-work-tx:#5EE7B2;
+  --s-review:#F5B544; --s-review-bg:#33240D; --s-review-tx:#FFCF7A;
+  --s-blocked:#FF6B6B; --s-blocked-bg:#35171C; --s-blocked-tx:#FF9A9A;
+  --s-idle:#93A4B8; --s-idle-bg:#1B2A3D; --s-idle-tx:#B9C7D8;
+  --s-done:#5AA9FF; --s-done-bg:#122A44; --s-done-tx:#9CCBFF;
+  --s-off:#7A8798; --s-off-bg:#141F2E; --s-off-tx:#9AA7B8;
+
+  /* motion */
+  --e-in:cubic-bezier(0.22,1,0.36,1);
+  --e-out:cubic-bezier(0.4,0,1,1);
+  --e-norm:cubic-bezier(0.2,0,0,1);
+  --d-instant:120ms; --d-fast:160ms; --d-normal:180ms; --d-normal2:200ms;
+  --d-enter:240ms; --d-enter2:280ms; --d-page:320ms;
+
+  /* radius + spacing */
+  --r-card:16px; --r-btn:14px; --r-sheet:24px;
+  --pad:16px; --gap:12px;
+}
+
+/* ---- type direction: أ / ب ---- */
+html[data-font="a"]{ --font-display:'Alexandria'; --font-text:'IBM Plex Sans Arabic'; }
+html[data-font="b"]{ --font-display:'Noto Kufi Arabic'; --font-text:'Almarai'; }
+
+/* type scale — distinct roles, leading tuned per size, no letter spacing in Arabic */
+html{ --fs-h1:30px; --lh-h1:38px; --fw-h1:700;
+      --fs-h2:20px; --lh-h2:28px; --fw-h2:700;
+      --fs-card:18px; --lh-card:26px; --fw-card:700;
+      --fs-body:15px; --lh-body:26px;
+      --fs-small:13.5px; --lh-small:22px;
+      --fs-badge:12.5px; --lh-badge:16px;
+      --fs-btn:15px; --lh-btn:20px; }
+
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none!important}
+html,body{height:100%}
+body{
+  font-family:var(--font-text),system-ui,sans-serif;
+  font-size:var(--fs-body); line-height:var(--lh-body);
+  color:var(--text);
+  background:linear-gradient(180deg,var(--bg0),var(--bg1)) fixed;
+  letter-spacing:0;
+  -webkit-font-smoothing:antialiased;
+  text-rendering:optimizeLegibility;
+  overscroll-behavior-y:none;
+}
+h1,h2,h3{font-family:var(--font-display);letter-spacing:0;font-weight:700}
+.num{font-variant-numeric:tabular-nums lining-nums;font-feature-settings:"tnum" 1,"lnum" 1;unicode-bidi:isolate}
+button,input,select{font-family:inherit;color:inherit;letter-spacing:0}
+button{background:none;border:0;cursor:pointer}
+::selection{background:rgba(217,180,74,.3)}
+
+.h1{font-size:var(--fs-h1);line-height:var(--lh-h1);font-weight:var(--fw-h1)}
+.h2{font-size:var(--fs-h2);line-height:var(--lh-h2);font-weight:var(--fw-h2)}
+.h3{font-family:var(--font-display);font-size:15px;line-height:24px;font-weight:700;color:var(--text);margin-bottom:10px}
+.sub{font-size:var(--fs-small);line-height:var(--lh-small);color:var(--text3)}
+.note{font-size:var(--fs-small);line-height:var(--lh-small);color:var(--text3)}
+.count{font-size:var(--fs-small);line-height:var(--lh-small);color:var(--text3)}
+
+/* ---------- shell ---------- */
+.app{max-width:1120px;margin:0 auto;padding:0 16px calc(96px + env(safe-area-inset-bottom));min-height:100%}
+.topbar{position:sticky;top:0;z-index:30;display:flex;align-items:center;justify-content:space-between;gap:12px;
+  padding:14px 0 12px;background:linear-gradient(180deg,rgba(11,27,49,.96),rgba(11,27,49,.72) 70%,rgba(11,27,49,0));
+  backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
+.brand{display:flex;align-items:center;gap:10px;min-width:0}
+.brand-mark{width:40px;height:40px;flex:0 0 40px;border-radius:13px;display:flex;align-items:center;justify-content:center;
+  background:linear-gradient(180deg,#132740,#0A1829);border:1px solid var(--line2)}
+.brand-txt{min-width:0}
+.brand-txt .sub{margin-top:1px}
+.icon-btn{width:44px;height:44px;flex:0 0 44px;border-radius:14px;border:1px solid var(--line);background:var(--surface);
+  color:var(--text2);display:flex;align-items:center;justify-content:center;transition:background var(--d-fast) var(--e-norm),color var(--d-fast) var(--e-norm)}
+.icon-btn:active{background:var(--hover);transform:scale(.97)}
+
+.main{padding-top:4px}
+.view{display:none}
+.view.is-active{display:block;animation:viewIn var(--d-page) var(--e-in) both}
+@keyframes viewIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+
+.section-head{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin:18px 0 10px}
+.link-btn{color:var(--gold);font-size:var(--fs-small);font-weight:600}
+
+/* ---------- office ---------- */
+.office-card{background:var(--surface);border:1px solid var(--line);border-radius:20px;padding:10px;
+  box-shadow:0 16px 40px rgba(0,0,0,.36);margin-top:6px}
+.office-stage{position:relative;width:100%;height:308px;border-radius:16px;overflow:hidden;background:radial-gradient(120% 90% at 50% 0%,#102744,#0A1829 70%)}
+.office-stage canvas{display:block;width:100%;height:100%;touch-action:none}
+.office-foot{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 6px 2px}
+.office-hint{font-size:12px;line-height:18px;color:var(--text3)}
+.zoom-btns{display:flex;gap:6px}
+.mini-btn{width:34px;height:34px;border-radius:11px;border:1px solid var(--line2);background:var(--inner);color:var(--text2);
+  font-size:18px;line-height:1;display:flex;align-items:center;justify-content:center}
+.mini-btn:active{background:var(--hover)}
+
+/* 2D isometric fallback */
+.office-fallback{position:absolute;inset:0;display:flex;align-items:center;justify-content:center}
+.iso-svg{max-width:100%;height:auto;display:block}
+.iso-agent text{pointer-events:none}
+
+/* ---------- state strip ---------- */
+.strip{display:flex;gap:8px;overflow-x:auto;padding:12px 0 2px;scrollbar-width:none}
+.strip::-webkit-scrollbar{display:none}
+.strip-item{display:flex;align-items:center;gap:7px;height:32px;padding:0 12px;border-radius:999px;
+  background:var(--inner);border:1px solid var(--line);font-size:12.5px;color:var(--text2);white-space:nowrap}
+.strip-item b{font-weight:600;color:var(--text)}
+
+/* ---------- cards ---------- */
+.cards{display:grid;grid-template-columns:1fr;gap:12px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-card);padding:16px;
+  box-shadow:0 8px 24px rgba(0,0,0,.28);transition:transform var(--d-normal) var(--e-norm),border-color var(--d-normal) var(--e-norm);
+  animation:cardIn var(--d-enter) var(--e-in) both}
+@keyframes cardIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.card:active{transform:scale(.995);background:var(--hover)}
+.card-main{display:flex;align-items:flex-start;gap:12px}
+.avatar{width:52px;height:52px;flex:0 0 52px;border-radius:16px;background:var(--inner);border:1px solid var(--line2);
+  display:flex;align-items:center;justify-content:center;color:var(--gold);font-family:var(--font-display);font-weight:700;font-size:24px;line-height:1}
+.avatar.lg{width:56px;height:56px;flex:0 0 56px;font-size:26px}
+.card-text{flex:1 1 auto;min-width:0}
+.card-title{font-family:var(--font-display);font-size:var(--fs-card);line-height:var(--lh-card);font-weight:var(--fw-card);color:var(--text)}
+.card-role{font-size:13px;line-height:21px;color:var(--text3);margin-top:2px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.meta{display:flex;gap:16px;margin-top:14px;font-size:13px;line-height:21px;color:var(--text2);flex-wrap:wrap}
+.meta b{font-weight:600;color:var(--text)}
+.actions{display:flex;gap:8px;margin-top:14px}
+.actions .btn{flex:1 1 0}
+.actions .btn.icon{flex:0 0 48px;color:var(--gold);font-size:17px;line-height:1}
+
+/* ---------- badges ---------- */
+.badge{display:inline-flex;align-items:center;gap:7px;height:28px;padding:0 11px;border-radius:999px;
+  font-size:var(--fs-badge);line-height:var(--lh-badge);font-weight:600;white-space:nowrap;flex:0 0 auto}
+.badge .dot{width:8px;height:8px;border-radius:50%;background:currentColor;flex:0 0 8px}
+.badge.sm{height:24px;padding:0 9px;font-size:11.5px;gap:6px}
+.badge.sm .dot{width:7px;height:7px;flex-basis:7px}
+.b-work{background:var(--s-work-bg);color:var(--s-work-tx)}.b-work .dot{background:var(--s-work)}
+.b-review{background:var(--s-review-bg);color:var(--s-review-tx)}.b-review .dot{background:var(--s-review)}
+.b-blocked{background:var(--s-blocked-bg);color:var(--s-blocked-tx)}.b-blocked .dot{background:var(--s-blocked)}
+.b-idle{background:var(--s-idle-bg);color:var(--s-idle-tx)}.b-idle .dot{background:var(--s-idle)}
+.b-done{background:var(--s-done-bg);color:var(--s-done-tx)}.b-done .dot{background:var(--s-done)}
+.b-offline{background:var(--s-off-bg);color:var(--s-off-tx);border:1px dashed #2A3B52}.b-offline .dot{background:var(--s-off)}
+
+/* ---------- buttons ---------- */
+.btn{height:44px;border-radius:var(--r-btn);border:1px solid var(--line2);background:var(--inner);color:var(--text);
+  font-size:var(--fs-btn);line-height:var(--lh-btn);font-weight:600;padding:0 14px;
+  display:inline-flex;align-items:center;justify-content:center;
+  transition:background var(--d-fast) var(--e-norm),transform var(--d-instant) var(--e-norm),border-color var(--d-fast) var(--e-norm)}
+.btn:active{transform:scale(.98);background:var(--hover)}
+.btn.primary{background:linear-gradient(180deg,var(--gold-l),var(--gold-d));border-color:var(--gold-d);color:var(--onGold)}
+.btn.primary:active{background:linear-gradient(180deg,var(--gold),var(--gold-d))}
+.btn.danger{color:#FF9A9A;border-color:#4A2530;background:#25131A}
+.btn.small{height:40px;font-size:14px;padding:0 14px}
+.btn.wide{width:100%;margin-top:12px}
+
+/* ---------- feed ---------- */
+.feed{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-card);overflow:hidden}
+.row{display:flex;align-items:flex-start;gap:10px;padding:12px 14px;min-height:64px;border-bottom:1px solid var(--line);
+  animation:rowIn var(--d-enter) var(--e-in) both}
+.row:last-child{border-bottom:0}
+@keyframes rowIn{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
+.row .av{width:32px;height:32px;flex:0 0 32px;border-radius:11px;background:var(--inner);border:1px solid var(--line2);
+  display:flex;align-items:center;justify-content:center;color:var(--gold);font-family:var(--font-display);font-weight:700;font-size:15px}
+.row .body{flex:1 1 auto;min-width:0}
+.row .txt{font-size:14.5px;line-height:24px;color:var(--text)}
+.row .txt b{font-weight:600}
+.row .foot{display:flex;align-items:center;gap:8px;margin-top:5px;flex-wrap:wrap}
+.row .time{font-size:12.5px;line-height:18px;color:var(--text3)}
+.feed.small .row{min-height:56px;padding:10px 12px}
+.feed.small .txt{font-size:14px;line-height:22px}
+.empty{padding:20px 16px;text-align:center;color:var(--text3);font-size:var(--fs-small)}
+
+/* ---------- panels / forms ---------- */
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-card);padding:16px;margin-bottom:12px}
+.field{display:block;margin-bottom:12px}
+.field > span{display:block;font-size:12.5px;line-height:18px;color:var(--text2);margin-bottom:6px}
+.field input,.field select,.task-add input,.chat-add input{
+  width:100%;height:52px;border-radius:var(--r-btn);border:1px solid var(--line2);background:var(--inner);
+  color:var(--text);font-size:16px;line-height:24px;padding:0 14px;outline:none;
+  transition:border-color var(--d-fast) var(--e-norm),box-shadow var(--d-fast) var(--e-norm)}
+.field input::placeholder,.task-add input::placeholder,.chat-add input::placeholder{color:#6F7F93}
+.field input:focus,.field select:focus,.task-add input:focus,.chat-add input:focus{border-color:var(--gold);box-shadow:0 0 0 3px rgba(217,180,74,.14)}
+.field.invalid input{border-color:var(--s-blocked);animation:shake 160ms var(--e-norm) 2}
+@keyframes shake{0%,100%{transform:translateX(0)}50%{transform:translateX(3px)}}
+.field-err{font-size:12.5px;color:var(--s-blocked-tx);margin:-4px 0 10px}
+.row-btns{display:flex;gap:8px;flex-wrap:wrap}
+.row-btns .btn{flex:1 1 140px}
+select{appearance:none;-webkit-appearance:none;padding-left:38px;
+  background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%238FA0B5' stroke-width='2.4' stroke-linecap='round'><path d='M6 9l6 6 6-6'/></svg>");
+  background-repeat:no-repeat;background-position:left 14px center;background-size:14px 14px}
+
+.seg{display:flex;gap:8px;margin-bottom:10px}
+.seg-btn{flex:1 1 0;min-height:48px;border-radius:var(--r-btn);border:1px solid var(--line);background:var(--inner);color:var(--text2);
+  font-size:12.5px;line-height:18px;padding:6px 8px;transition:all var(--d-normal) var(--e-norm)}
+.seg-btn.is-on{border-color:var(--gold);color:var(--gold-l);background:#132740}
+
+/* ---------- tasks / chat ---------- */
+.tasks{display:flex;flex-direction:column;gap:8px;margin-bottom:10px}
+.task{display:flex;align-items:center;gap:10px;background:var(--inner);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+.task .box{width:22px;height:22px;flex:0 0 22px;border-radius:7px;border:1.5px solid var(--line2);display:flex;align-items:center;justify-content:center;color:var(--onGold)}
+.task.done .box{background:var(--gold);border-color:var(--gold)}
+.task .t-txt{flex:1 1 auto;font-size:14px;line-height:22px;color:var(--text)}
+.task.done .t-txt{color:var(--text3);text-decoration:line-through}
+.task .del{color:var(--text3);font-size:16px;padding:0 4px}
+.task-add,.chat-add{display:flex;gap:8px}
+.task-add input,.chat-add input{height:44px;font-size:15px}
+
+.chat{display:flex;flex-direction:column;gap:8px;max-height:280px;overflow-y:auto;margin-bottom:10px;padding:2px}
+.msg{max-width:86%;padding:9px 12px;border-radius:14px;font-size:14px;line-height:23px}
+.msg .who{display:block;font-size:11px;line-height:15px;color:var(--text3);margin-bottom:2px}
+.msg.me{align-self:flex-start;background:#132740;border:1px solid var(--line2);border-bottom-right-radius:5px}
+.msg.them{align-self:flex-end;background:var(--inner);border:1px solid var(--line);border-bottom-left-radius:5px}
+.msg.sys{align-self:center;background:transparent;border:1px dashed #2A3B52;color:var(--text3);font-size:12px;line-height:19px;text-align:center;max-width:100%}
+.msg .time{font-size:10.5px;color:var(--text3);margin-inline-start:6px}
+
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{height:40px;padding:0 12px;border-radius:999px;border:1px solid var(--line);background:var(--inner);color:var(--text2);
+  font-size:12.5px;display:inline-flex;align-items:center;gap:7px;transition:all var(--d-normal) var(--e-norm)}
+.chip .dot{width:8px;height:8px;border-radius:50%}
+.chip.is-on{border-color:var(--gold);background:#132740;color:var(--text)}
+
+/* ---------- tabbar ---------- */
+.tabbar{position:fixed;left:0;right:0;bottom:0;z-index:40;display:flex;justify-content:space-around;gap:4px;
+  padding:8px 10px calc(8px + env(safe-area-inset-bottom));
+  background:rgba(7,17,31,.93);backdrop-filter:blur(18px) saturate(140%);-webkit-backdrop-filter:blur(18px) saturate(140%);
+  border-top:1px solid rgba(34,58,87,.7)}
+.tab{flex:1 1 0;max-width:120px;min-height:52px;border-radius:14px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;
+  color:var(--text3);font-size:11.5px;line-height:15px;transition:color var(--d-normal) var(--e-norm),background var(--d-normal) var(--e-norm)}
+.tab.is-active{color:var(--gold-l);background:rgba(217,180,74,.09)}
+.tab:active{background:rgba(217,180,74,.06)}
+
+/* ---------- sheet ---------- */
+.sheet-wrap{position:fixed;inset:0;z-index:60;display:flex;align-items:flex-end;justify-content:center}
+.sheet-wrap[hidden]{display:none}
+.sheet-backdrop{position:absolute;inset:0;background:rgba(4,9,16,.6);opacity:0;transition:opacity var(--d-enter2) var(--e-in)}
+.sheet-wrap.open .sheet-backdrop{opacity:1}
+.sheet{position:relative;width:100%;max-width:560px;max-height:92vh;display:flex;flex-direction:column;
+  background:var(--surface2);border:1px solid var(--line2);border-bottom:0;border-radius:var(--r-sheet) var(--r-sheet) 0 0;
+  transform:translateY(100%);transition:transform var(--d-enter2) var(--e-in);box-shadow:0 -20px 60px rgba(0,0,0,.5)}
+.sheet-wrap.open .sheet{transform:none}
+.sheet-wrap.closing .sheet{transform:translateY(100%);transition:transform var(--d-normal2) var(--e-out)}
+.sheet-wrap.closing .sheet-backdrop{opacity:0;transition:opacity var(--d-normal2) var(--e-out)}
+.sheet-grip{width:44px;height:4px;border-radius:999px;background:#2C4665;margin:8px auto 0;flex:0 0 auto}
+.sheet-head{display:flex;align-items:center;gap:12px;padding:14px 16px 12px;border-bottom:1px solid var(--line)}
+.sheet-title{flex:1 1 auto;min-width:0}
+.sheet-scroll{overflow-y:auto;padding:14px 16px calc(20px + env(safe-area-inset-bottom));-webkit-overflow-scrolling:touch}
+.sheet-block{margin-bottom:18px}
+.sheet-block:last-child{margin-bottom:0}
+
+/* ---------- toast ---------- */
+.toast{position:fixed;left:50%;bottom:calc(88px + env(safe-area-inset-bottom));transform:translate(-50%,16px);z-index:90;
+  background:#132740;border:1px solid var(--gold);color:var(--text);border-radius:14px;padding:11px 16px;
+  font-size:13.5px;line-height:20px;opacity:0;pointer-events:none;transition:opacity var(--d-normal2) var(--e-in),transform var(--d-normal2) var(--e-in);
+  box-shadow:0 12px 30px rgba(0,0,0,.45);max-width:88vw;text-align:center}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+body.sheet-open .toast{bottom:auto;top:calc(14px + env(safe-area-inset-top));transform:translate(-50%,-16px)}
+body.sheet-open .toast.show{transform:translate(-50%,0)}
+
+/* ---------- responsive ---------- */
+@media (min-width:640px){
+  .app{padding:0 16px 28px}
+  .cards{grid-template-columns:repeat(2,1fr);gap:16px}
+  .office-stage{height:360px}
+  /* من 640 وطالع النافبار بيقف في التدفق، مش فوق المحتوى */
+  .tabbar{position:static;left:auto;right:auto;bottom:auto;max-width:520px;margin:20px auto 0;
+    border:1px solid rgba(34,58,87,.7);border-radius:20px;background:#0A1829;backdrop-filter:none;-webkit-backdrop-filter:none;
+    box-shadow:0 8px 24px rgba(0,0,0,.28)}
+  .tab{max-width:none}
+}
+@media (min-width:1024px){
+  .app{padding:0 32px 32px}
+  .cards{grid-template-columns:repeat(3,1fr)}
+  .office-stage{height:420px}
+  .tabbar{margin-top:24px}
+}
+
+/* ---------- reduced motion ---------- */
+@media (prefers-reduced-motion: reduce){
+  *,*::before,*::after{animation-duration:1ms!important;animation-iteration-count:1!important;transition-duration:60ms!important}
+  .card,.row,.view{animation:none!important}
+  .iso .token{transition:none}
+}
+
+</style>
+<script>
+  window.__errs = [];
+  window.addEventListener('error', function (e) { window.__errs.push(String(e.message)); document.title = 'ERR: ' + e.message; });
+  window.addEventListener('unhandledrejection', function (e) { window.__errs.push('rej: ' + e.reason); document.title = 'ERR: ' + e.reason; });
+</script>
+</head>
+<body>
+<div class="app">
+
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 24 24" width="22" height="22"><defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F2D57E"/><stop offset="1" stop-color="#C9972B"/></linearGradient></defs><path fill="url(#g)" d="M3 8.2l3.6 2.1L9.7 5l2.3 3.9L14.3 5l3.1 5.3L21 8.2l-1.5 9.3H4.5L3 8.2zm1.9 10.4h14.2v1.9H4.9v-1.9z"/></svg>
+      </span>
+      <div class="brand-txt">
+        <h1 class="h1">شركة جوكر</h1>
+        <p class="sub" id="brandSub">أوضة واحدة · كل الوكلاء فيها</p>
+      </div>
+    </div>
+    <button class="icon-btn" id="btnSettings" aria-label="إعدادات">
+      <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.6v2.2M12 19.2v2.2M2.6 12h2.2M19.2 12h2.2M5.4 5.4l1.6 1.6M17 17l1.6 1.6M18.6 5.4L17 7M7 17l-1.6 1.6"/></svg>
+    </button>
+  </header>
+
+  <main class="main">
+
+    <!-- ================= المكتب ================= -->
+    <section class="view is-active" id="view-office">
+      <div class="office-card">
+        <div class="office-stage" id="officeStage">
+          <div class="office-fallback" id="officeFallback" hidden></div>
+        </div>
+        <div class="office-foot">
+          <span class="office-hint" id="officeHint">اسحب لتدوير الأوضة · اضغط على وكيل تفتح كرته</span>
+          <div class="zoom-btns">
+            <button class="mini-btn" id="zoomOut" aria-label="تصغير">−</button>
+            <button class="mini-btn" id="zoomIn" aria-label="تكبير">+</button>
+          </div>
+        </div>
+      </div>
+      <div class="strip" id="stateStrip"></div>
+      <div class="section-head"><h2 class="h2">الوكلاء</h2><button class="link-btn" data-goto="manager">+ ضيف وكيل</button></div>
+      <div class="cards" id="officeCards"></div>
+      <p class="note" id="stateNote"></p>
+    </section>
+
+    <!-- ================= الفريق ================= -->
+    <section class="view" id="view-team">
+      <div class="section-head"><h2 class="h2">الفريق</h2><span class="count num" id="teamCount"></span></div>
+      <div class="cards" id="teamCards"></div>
+    </section>
+
+    <!-- ================= السجل ================= -->
+    <section class="view" id="view-feed">
+      <div class="section-head"><h2 class="h2">سجل التحديثات</h2><span class="count" id="feedDay">اليوم</span></div>
+      <div class="feed" id="feedList"></div>
+      <button class="btn wide" id="loadMore">تحميل أقدم</button>
+    </section>
+
+    <!-- ================= المدير ================= -->
+    <section class="view" id="view-manager">
+      <div class="section-head"><h2 class="h2">منطقة المدير</h2><span class="count">جوكر</span></div>
+
+      <div class="panel">
+        <h3 class="h3">ضيف وكيل جديد</h3>
+        <form id="addForm" autocomplete="off" novalidate>
+          <label class="field">
+            <span>الاسم</span>
+            <input name="name" type="text" placeholder="مثال: برعي" maxlength="24" required>
+          </label>
+          <label class="field">
+            <span>الدور</span>
+            <input name="role" type="text" placeholder="مثال: وكيل تصميم وتنفيذ" maxlength="48">
+          </label>
+          <label class="field">
+            <span>الحالة</span>
+            <select name="state" id="addState"></select>
+          </label>
+          <p class="field-err" id="addErr" hidden>اكتب اسم الوكيل الأول</p>
+          <button class="btn primary" type="submit">ضيف للفريق</button>
+        </form>
+      </div>
+
+      <div class="panel">
+        <h3 class="h3">الشكل والخطوط</h3>
+        <div class="seg" id="fontSeg" role="group" aria-label="اختيار الخطوط">
+          <button class="seg-btn" data-font="a">أ · Alexandria + Plex</button>
+          <button class="seg-btn" data-font="b">ب · Kufi + Almarai</button>
+        </div>
+        <p class="note">المقاسات واحدة في الاتجاهين. اختيارك بيتحفظ.</p>
+      </div>
+
+      <div class="panel">
+        <h3 class="h3">البيانات</h3>
+        <p class="note" id="storeNote"></p>
+        <div class="row-btns">
+          <button class="btn" id="btnExport">نزّل نسخة</button>
+          <button class="btn danger" id="btnReset">رجّع البيانات الأصلية</button>
+        </div>
+      </div>
+
+      <div class="panel">
+        <h3 class="h3">قبل النشر</h3>
+        <p class="note">البيانات كلها على الجهاز (localStorage). الاستضافة لاحقًا على Cloudflare Pages + D1 من غير ما يتغير الكود: نفس الملفات بتترفع زي ما هي.</p>
+      </div>
+    </section>
+
+  </main>
+
+  <nav class="tabbar" id="tabbar">
+    <button class="tab is-active" data-view="office">
+      <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M3 20V9.5l9-6 9 6V20z"/><path d="M9.5 20v-6h5v6"/></svg>
+      <span>المكتب</span>
+    </button>
+    <button class="tab" data-view="team">
+      <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="9" cy="8" r="3.2"/><path d="M2.8 20c0-3.4 2.8-5.6 6.2-5.6s6.2 2.2 6.2 5.6"/><circle cx="17.5" cy="9.5" r="2.4"/><path d="M15.5 14.6c3 .2 5.7 2.2 5.7 5.4"/></svg>
+      <span>الفريق</span>
+    </button>
+    <button class="tab" data-view="feed">
+      <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M4 6h16M4 12h16M4 18h10"/><circle cx="19.5" cy="18" r="1.6" fill="currentColor" stroke="none"/></svg>
+      <span>السجل</span>
+    </button>
+    <button class="tab" data-view="manager">
+      <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="8.6"/><path d="M12 8v8M8 12h8"/></svg>
+      <span>المدير</span>
+    </button>
+  </nav>
+</div>
+
+<!-- ================= شيت الوكيل ================= -->
+<div class="sheet-wrap" id="sheetWrap" hidden>
+  <div class="sheet-backdrop" id="sheetBackdrop"></div>
+  <div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="sheetName">
+    <div class="sheet-grip"></div>
+    <div class="sheet-head">
+      <div class="avatar lg" id="sheetAvatar">ب</div>
+      <div class="sheet-title">
+        <h2 class="card-title" id="sheetName">—</h2>
+        <p class="card-role" id="sheetRole">—</p>
+      </div>
+      <button class="icon-btn" id="sheetClose" aria-label="اقفل">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 6l12 12M18 6L6 18"/></svg>
+      </button>
+    </div>
+
+    <div class="sheet-scroll">
+      <div class="sheet-block">
+        <h3 class="h3">الحالة</h3>
+        <div class="chips" id="stateChips"></div>
+      </div>
+
+      <div class="sheet-block">
+        <h3 class="h3">المهام المفتوحة <span class="count num" id="taskCount"></span></h3>
+        <div id="taskList" class="tasks"></div>
+        <form class="task-add" id="taskForm" autocomplete="off">
+          <input name="task" type="text" placeholder="اكتب مهمة وضيفها" maxlength="80">
+          <button class="btn small primary" type="submit">ضيف</button>
+        </form>
+      </div>
+
+      <div class="sheet-block">
+        <h3 class="h3">الشات</h3>
+        <p class="note" id="chatNote"></p>
+        <div class="chat" id="chatThread"></div>
+        <form class="chat-add" id="chatForm" autocomplete="off">
+          <input name="msg" type="text" placeholder="اكتب رسالة" maxlength="300">
+          <button class="btn small primary" type="submit">ابعت</button>
+        </form>
+      </div>
+
+      <div class="sheet-block">
+        <h3 class="h3">السجل</h3>
+        <div class="feed small" id="agentHistory"></div>
+      </div>
+
+      <div class="sheet-block">
+        <h3 class="h3">تعديل</h3>
+        <form id="editForm" autocomplete="off">
+          <label class="field"><span>الاسم</span><input name="name" type="text" maxlength="24"></label>
+          <label class="field"><span>الدور</span><input name="role" type="text" maxlength="48"></label>
+          <div class="row-btns">
+            <button class="btn primary" type="submit">حفظ التعديل</button>
+            <button class="btn danger" type="button" id="btnDelete">حذف الوكيل</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script type="module">
+import * as THREE from "https://unpkg.com/three@0.160.0/build/three.module.min.js";
+const THREE_NS = THREE;
+/* ============================================================
+   أوضة المكتب — Three.js
+   أرقام من مواصفات الحركة: كاميرا Orthographic، سمت 45°،
+   ارتفاع 35.264°، أرضية 8×6، مكتب 1.6×0.8 على ارتفاع 0.75،
+   جسم الوكيل نصف قطر 0.22 وارتفاع 0.95، حلقة 0.42، زوم 0.85–1.35.
+   مفيش حركة تلقائية.
+   ============================================================ */
+
+
+const STATE_HEX = {
+  work: 0x2ECC8F, review: 0xF5B544, blocked: 0xFF6B6B,
+  idle: 0x93A4B8, done: 0x5AA9FF, offline: 0x7A8798
+};
+
+const COLS = 8, ROWS = 6;
+const BASE_VIEW = 7.9;
+const ZOOM_MIN = 0.85, ZOOM_MAX = 1.35;
+const AZ_MIN = THREE_NS.MathUtils.degToRad(35), AZ_MAX = THREE_NS.MathUtils.degToRad(55);
+const EL_MIN = THREE_NS.MathUtils.degToRad(28), EL_MAX = THREE_NS.MathUtils.degToRad(42);
+
+export function tileToWorld(x, z) {
+  return { x: x - (COLS - 1) / 2, z: z - (ROWS - 1) / 2 };
+}
+
+export function createOffice(container, opts = {}) {
+  let renderer;
+  try {
+    renderer = new THREE_NS.WebGLRenderer({ antialias: true, alpha: true, powerPreference: 'high-performance' });
+  } catch (e) { return null; }
+  if (!renderer || !renderer.getContext()) return null;
+
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+  renderer.outputColorSpace = THREE_NS.SRGBColorSpace;
+  renderer.setClearColor(0x000000, 0);
+  container.appendChild(renderer.domElement);
+
+  const scene = new THREE_NS.Scene();
+  const camera = new THREE_NS.OrthographicCamera(-1, 1, 1, -1, 0.1, 200);
+
+  let az = THREE_NS.MathUtils.degToRad(45);
+  let el = THREE_NS.MathUtils.degToRad(35.264);
+  let azT = az, elT = el;
+  let zoom = 1, zoomT = 1;
+  let selectedId = null;
+  let agents = [];
+  const agentMeshes = [];
+  let dirty = true;
+
+  const R = 30;
+  function placeCamera() {
+    camera.position.set(
+      R * Math.cos(el) * Math.sin(az),
+      R * Math.sin(el),
+      R * Math.cos(el) * Math.cos(az)
+    );
+    camera.lookAt(0, 0.15, 0);
+  }
+
+  function resize() {
+    const w = container.clientWidth || 358;
+    const h = container.clientHeight || 308;
+    const vh = BASE_VIEW / zoom;
+    const vw = vh * (w / h);
+    camera.left = -vw / 2; camera.right = vw / 2;
+    camera.top = vh / 2; camera.bottom = -vh / 2;
+    camera.updateProjectionMatrix();
+    renderer.setSize(w, h, false);
+    dirty = true;
+  }
+
+  /* ---------------- lights ---------------- */
+  scene.add(new THREE_NS.HemisphereLight(0xa9ccff, 0x0a1829, 1.35));
+  const key = new THREE_NS.DirectionalLight(0xfff1d6, 1.05);
+  key.position.set(7, 13, 6);
+  scene.add(key);
+  const rim = new THREE_NS.DirectionalLight(0x6f9fd8, 0.55);
+  rim.position.set(-8, 7, -7);
+  scene.add(rim);
+
+  /* ---------------- floor ---------------- */
+  const slab = new THREE_NS.Mesh(
+    new THREE_NS.BoxGeometry(COLS + 0.34, 0.2, ROWS + 0.34),
+    new THREE_NS.MeshStandardMaterial({ color: 0x081625, roughness: 0.95, metalness: 0.05 })
+  );
+  slab.position.y = -0.11;
+  scene.add(slab);
+
+  const tileGeo = new THREE_NS.PlaneGeometry(0.96, 0.96);
+  const tileA = new THREE_NS.MeshStandardMaterial({ color: 0x0E2439, roughness: 0.9, metalness: 0.05 });
+  const tileB = new THREE_NS.MeshStandardMaterial({ color: 0x0B1E31, roughness: 0.9, metalness: 0.05 });
+  for (let x = 0; x < COLS; x++) {
+    for (let z = 0; z < ROWS; z++) {
+      const m = new THREE_NS.Mesh(tileGeo, (x + z) % 2 ? tileA : tileB);
+      const p = tileToWorld(x, z);
+      m.rotation.x = -Math.PI / 2;
+      m.position.set(p.x, 0.002, p.z);
+      scene.add(m);
+    }
+  }
+
+  // grid lines + gold frame (زي المكتب في الباك)
+  const gPts = [];
+  for (let x = 0; x <= COLS; x++) { const p = tileToWorld(x, 0); gPts.push(p.x - 0.5, 0.006, -ROWS / 2, p.x - 0.5, 0.006, ROWS / 2); }
+  for (let z = 0; z <= ROWS; z++) { const p = tileToWorld(0, z); gPts.push(-COLS / 2, 0.006, p.z - 0.5, COLS / 2, 0.006, p.z - 0.5); }
+  const gGeo = new THREE_NS.BufferGeometry();
+  gGeo.setAttribute('position', new THREE_NS.Float32BufferAttribute(gPts, 3));
+  scene.add(new THREE_NS.LineSegments(gGeo, new THREE_NS.LineBasicMaterial({ color: 0x1E3A57, transparent: true, opacity: 0.9 })));
+
+  const framePts = [
+    [-COLS / 2, -ROWS / 2], [COLS / 2, -ROWS / 2], [COLS / 2, ROWS / 2], [-COLS / 2, ROWS / 2]
+  ].map(([x, z]) => [x, 0.008, z]);
+  const fGeo = new THREE_NS.BufferGeometry().setFromPoints([
+    new THREE_NS.Vector3(...framePts[0]), new THREE_NS.Vector3(...framePts[1]),
+    new THREE_NS.Vector3(...framePts[2]), new THREE_NS.Vector3(...framePts[3]),
+    new THREE_NS.Vector3(...framePts[0])
+  ]);
+  scene.add(new THREE_NS.Line(fGeo, new THREE_NS.LineBasicMaterial({ color: 0x7A5E22, transparent: true, opacity: 0.85 })));
+
+  /* ---------------- desk ---------------- */
+  const deskTopMat = new THREE_NS.MeshStandardMaterial({ color: 0x1B3A5C, roughness: 0.6, metalness: 0.2 });
+  const deskLegMat = new THREE_NS.MeshStandardMaterial({ color: 0x122A42, roughness: 0.8, metalness: 0.1 });
+  const edgeMat = new THREE_NS.LineBasicMaterial({ color: 0x3E6389, transparent: true, opacity: 0.85 });
+  const screenMat = new THREE_NS.MeshStandardMaterial({ color: 0x0A1829, roughness: 0.35, metalness: 0.3, emissive: 0x14314f, emissiveIntensity: 0.9 });
+
+  function makeDesk() {
+    const g = new THREE_NS.Group();
+    const topGeo = new THREE_NS.BoxGeometry(1.6, 0.06, 0.8);
+    const top = new THREE_NS.Mesh(topGeo, deskTopMat);
+    top.position.y = 0.75;
+    g.add(top);
+    g.add(new THREE_NS.LineSegments(new THREE_NS.EdgesGeometry(topGeo), edgeMat).translateY(0.75));
+    for (const sx of [-0.7, 0.7]) {
+      const leg = new THREE_NS.Mesh(new THREE_NS.BoxGeometry(0.07, 0.75, 0.72), deskLegMat);
+      leg.position.set(sx, 0.375, 0);
+      g.add(leg);
+    }
+    const screen = new THREE_NS.Mesh(new THREE_NS.BoxGeometry(0.62, 0.34, 0.035), screenMat);
+    screen.position.set(0, 0.97, -0.2);
+    screen.rotation.x = -0.14;
+    g.add(screen);
+    const glow = new THREE_NS.Mesh(
+      new THREE_NS.PlaneGeometry(0.54, 0.26),
+      new THREE_NS.MeshBasicMaterial({ color: 0xD9B44A, transparent: true, opacity: 0.16 })
+    );
+    glow.position.set(0, 0.97, -0.181);
+    glow.rotation.x = -0.14;
+    g.add(glow);
+    return g;
+  }
+
+  /* ---------------- agent ---------------- */
+  const bodyGeo = new THREE_NS.CapsuleGeometry(0.22, 0.51, 8, 18);
+  const ringGeo = new THREE_NS.RingGeometry(0.3, 0.42, 56);
+  const selGeo = new THREE_NS.RingGeometry(0.38, 0.44, 56);
+  const shadowGeo = new THREE_NS.CircleGeometry(0.36, 24);
+  const shadowMat = new THREE_NS.MeshBasicMaterial({ color: 0x000000, transparent: true, opacity: 0.32, depthWrite: false });
+
+  function makeLabel(text) {
+    const c = document.createElement('canvas');
+    c.width = 512; c.height = 144;
+    const ctx = c.getContext('2d');
+    ctx.scale(2, 2);
+    ctx.clearRect(0, 0, 256, 72);
+    ctx.font = '700 30px ' + (opts.labelFont || 'sans-serif');
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.direction = 'rtl';
+    const tw = ctx.measureText(text).width;
+    const w = Math.min(250, tw + 30);
+    ctx.fillStyle = 'rgba(7,17,31,.86)';
+    ctx.strokeStyle = 'rgba(49,82,118,.9)';
+    ctx.lineWidth = 1.5;
+    const x0 = 128 - w / 2, y0 = 10, h = 46;
+    ctx.beginPath();
+    if (ctx.roundRect) ctx.roundRect(x0, y0, w, h, 14); else ctx.rect(x0, y0, w, h);
+    ctx.fill(); ctx.stroke();
+    ctx.fillStyle = '#F7F3E8';
+    ctx.fillText(text, 128, 34);
+    const tex = new THREE_NS.CanvasTexture(c);
+    tex.colorSpace = THREE_NS.SRGBColorSpace;
+    tex.anisotropy = 2;
+    const spr = new THREE_NS.Sprite(new THREE_NS.SpriteMaterial({ map: tex, transparent: true, depthWrite: false, depthTest: false }));
+    spr.scale.set(2.5, 0.7, 1);
+    spr.renderOrder = 5;
+    return spr;
+  }
+
+  function makeAgent(a) {
+    const g = new THREE_NS.Group();
+    const p = tileToWorld(a.x, a.z);
+    g.position.set(p.x, 0, p.z);
+
+    const desk = makeDesk();
+    desk.position.set(0, 0, -0.44);
+    g.add(desk);
+
+    const body = new THREE_NS.Mesh(
+      bodyGeo,
+      new THREE_NS.MeshStandardMaterial({ color: 0x2E5F92, roughness: 0.45, metalness: 0.3 })
+    );
+    body.position.set(0, 0.475, 0.14);
+    body.userData.agentId = a.id;
+    g.add(body);
+
+    const head = new THREE_NS.Mesh(
+      new THREE_NS.SphereGeometry(0.135, 18, 14),
+      new THREE_NS.MeshStandardMaterial({
+        color: STATE_HEX[a.state] || STATE_HEX.offline,
+        emissive: STATE_HEX[a.state] || STATE_HEX.offline,
+        emissiveIntensity: 0.75, roughness: 0.35
+      })
+    );
+    head.position.set(0, 1.05, 0.14);
+    head.userData.agentId = a.id;
+    g.add(head);
+
+    const ring = new THREE_NS.Mesh(
+      ringGeo,
+      new THREE_NS.MeshBasicMaterial({ color: STATE_HEX[a.state] || STATE_HEX.offline, transparent: true, opacity: 0.95, side: THREE_NS.DoubleSide })
+    );
+    ring.rotation.x = -Math.PI / 2;
+    ring.position.set(0, 0.02, 0.14);
+    g.add(ring);
+
+    const sel = new THREE_NS.Mesh(selGeo, new THREE_NS.MeshBasicMaterial({ color: 0xF2D57E, transparent: true, opacity: 0.95, side: THREE_NS.DoubleSide }));
+    sel.rotation.x = -Math.PI / 2;
+    sel.position.set(0, 0.03, 0.14);
+    sel.visible = false;
+    g.add(sel);
+
+    const sh = new THREE_NS.Mesh(shadowGeo, shadowMat);
+    sh.rotation.x = -Math.PI / 2;
+    sh.position.set(0, 0.008, 0.14);
+    g.add(sh);
+
+    const label = makeLabel(a.name);
+    label.position.set(0, 1.62, 0.14);
+    g.add(label);
+
+    g.userData = { agentId: a.id, ring, sel, body, head, label };
+    return g;
+  }
+
+  function setAgents(list) {
+    agents = list;
+    for (const m of agentMeshes) scene.remove(m);
+    agentMeshes.length = 0;
+    for (const a of list) {
+      const m = makeAgent(a);
+      scene.add(m);
+      agentMeshes.push(m);
+    }
+    applySelection();
+    dirty = true;
+  }
+
+  function applySelection() {
+    for (const m of agentMeshes) {
+      const on = m.userData.agentId === selectedId;
+      m.userData.sel.visible = on;
+      const a = agents.find(x => x.id === m.userData.agentId);
+      if (a) {
+        const hex = STATE_HEX[a.state] || STATE_HEX.offline;
+        m.userData.ring.material.color.setHex(hex);
+        m.userData.head.material.color.setHex(hex);
+        m.userData.head.material.emissive.setHex(hex);
+      }
+    }
+    dirty = true;
+  }
+
+  function setSelected(id) { selectedId = id; applySelection(); }
+  function setZoom(z) { zoomT = Math.min(ZOOM_MAX, Math.max(ZOOM_MIN, z)); dirty = true; }
+  function getZoom() { return zoomT; }
+  function relabel() {
+    for (const m of agentMeshes) {
+      const a = agents.find(x => x.id === m.userData.agentId);
+      if (!a) continue;
+      const old = m.userData.label;
+      const nl = makeLabel(a.name);
+      nl.position.copy(old.position);
+      m.remove(old);
+      old.material.map.dispose(); old.material.dispose();
+      m.add(nl); m.userData.label = nl;
+    }
+    dirty = true;
+  }
+
+  /* ---------------- pointer ---------------- */
+  const ray = new THREE_NS.Raycaster();
+  const ndc = new THREE_NS.Vector2();
+  let dragging = false, moved = 0, lastX = 0, lastY = 0;
+  const pointers = new Map();
+  let pinchStart = 0, pinchZoom = 1;
+
+  function pick(clientX, clientY) {
+    const r = renderer.domElement.getBoundingClientRect();
+    ndc.x = ((clientX - r.left) / r.width) * 2 - 1;
+    ndc.y = -((clientY - r.top) / r.height) * 2 + 1;
+    ray.setFromCamera(ndc, camera);
+    const targets = agentMeshes.map(m => m.userData.body);
+    const hit = ray.intersectObjects(targets, false)[0];
+    if (hit) return hit.object.userData.agentId;
+    let best = null, bestD = 30;
+    for (const m of agentMeshes) {
+      const p = new THREE_NS.Vector3();
+      m.userData.body.getWorldPosition(p);
+      p.project(camera);
+      const sx = (p.x * 0.5 + 0.5) * r.width;
+      const sy = (-p.y * 0.5 + 0.5) * r.height;
+      const d = Math.hypot(sx - (clientX - r.left), sy - (clientY - r.top));
+      if (d < bestD) { bestD = d; best = m.userData.agentId; }
+    }
+    return best;
+  }
+
+  const dom = renderer.domElement;
+  dom.addEventListener('pointerdown', e => {
+    pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    if (pointers.size === 2) {
+      const [a, b] = [...pointers.values()];
+      pinchStart = Math.hypot(a.x - b.x, a.y - b.y);
+      pinchZoom = zoomT;
+    }
+    dragging = true; moved = 0; lastX = e.clientX; lastY = e.clientY;
+    try { dom.setPointerCapture(e.pointerId); } catch (err) {}
+  });
+  dom.addEventListener('pointermove', e => {
+    if (pointers.has(e.pointerId)) pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    if (pointers.size === 2 && pinchStart > 0) {
+      const [a, b] = [...pointers.values()];
+      const d = Math.hypot(a.x - b.x, a.y - b.y);
+      setZoom(pinchZoom * (d / pinchStart));
+      return;
+    }
+    if (!dragging) return;
+    const dx = e.clientX - lastX, dy = e.clientY - lastY;
+    moved += Math.abs(dx) + Math.abs(dy);
+    lastX = e.clientX; lastY = e.clientY;
+    azT = Math.min(AZ_MAX, Math.max(AZ_MIN, azT - dx * 0.004));
+    elT = Math.min(EL_MAX, Math.max(EL_MIN, elT + dy * 0.003));
+    dirty = true;
+  });
+  dom.addEventListener('pointerup', e => {
+    pointers.delete(e.pointerId);
+    if (pointers.size < 2) pinchStart = 0;
+    if (dragging && moved < 9) {
+      const id = pick(e.clientX, e.clientY);
+      if (id && opts.onSelect) opts.onSelect(id);
+    }
+    dragging = false;
+  });
+  dom.addEventListener('pointercancel', () => { pointers.clear(); dragging = false; pinchStart = 0; });
+  dom.addEventListener('wheel', e => { e.preventDefault(); setZoom(zoomT - e.deltaY * 0.0012); }, { passive: false });
+
+  /* ---------------- loop ---------------- */
+  function frame() {
+    const k = 0.12;
+    if (Math.abs(azT - az) > 0.0004 || Math.abs(elT - el) > 0.0004 || Math.abs(zoomT - zoom) > 0.0004) {
+      az += (azT - az) * k;
+      el += (elT - el) * k;
+      zoom += (zoomT - zoom) * k;
+      resize();
+      dirty = true;
+    }
+    if (dirty) {
+      placeCamera();
+      renderer.render(scene, camera);
+      dirty = false;
+    }
+    requestAnimationFrame(frame);
+  }
+
+  const ro = new ResizeObserver(() => resize());
+  ro.observe(container);
+  resize();
+  placeCamera();
+  frame();
+
+  return {
+    is3D: true,
+    info: () => ({ calls: renderer.info.render.calls, tris: renderer.info.render.triangles, lost: renderer.getContext().isContextLost(), kids: scene.children.length }),
+    project: id => {
+      const m = agentMeshes.find(x => x.userData.agentId === id);
+      if (!m) return null;
+      const p = new THREE_NS.Vector3();
+      m.userData.body.getWorldPosition(p);
+      p.project(camera);
+      const r = dom.getBoundingClientRect();
+      return { x: r.left + (p.x * 0.5 + 0.5) * r.width, y: r.top + (-p.y * 0.5 + 0.5) * r.height };
+    },
+    setAgents, setSelected, setZoom, getZoom, relabel,
+    dispose() { ro.disconnect(); renderer.dispose(); }
+  };
+}
+
+window.__createOffice = createOffice;
+(function(){const createOffice = window.__createOffice;
+/* ============================================================
+   شركة جوكر — app
+   البيانات كلها على الجهاز (localStorage). مفيش أي رقم أو حالة
+   بتتخترع: الحالة بتتظبط من جوكر، والسجل بيسجل اللي حصل بس.
+   ============================================================ */
+
+
+const KEY = 'joker-company-v1';
+
+const STATES = {
+  work:    { label: 'شغال',        cls: 'b-work',    dot: 'var(--s-work)' },
+  review:  { label: 'مستني مراجعة', cls: 'b-review',  dot: 'var(--s-review)' },
+  blocked: { label: 'متعطل',        cls: 'b-blocked', dot: 'var(--s-blocked)' },
+  idle:    { label: 'خامل',         cls: 'b-idle',    dot: 'var(--s-idle)' },
+  done:    { label: 'مكتمل',        cls: 'b-done',    dot: 'var(--s-done)' },
+  offline: { label: 'غير متصل',     cls: 'b-offline', dot: 'var(--s-off)' }
+};
+
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const uid = () => Math.random().toString(36).slice(2, 9);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+const iso = ts => new Date(ts).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' });
+function rel(ts) {
+  const m = Math.floor((Date.now() - ts) / 60000);
+  if (m < 1) return 'دلوقتي';
+  if (m < 60) return m + ' د';
+  const h = Math.floor(m / 60);
+  if (h < 24) return h + ' س';
+  return Math.floor(h / 24) + ' ي';
+}
+
+/* ---------------- seed ---------------- */
+const DAY = 86400000;
+function seed() {
+  const t = (h, m, dayOffset = 0) => {
+    const d = new Date(); d.setHours(h, m, 0, 0); d.setTime(d.getTime() + dayOffset * DAY); return d.getTime();
+  };
+  return {
+    version: 1,
+    font: 'a',
+    agents: [
+      { id: 'koshary', name: 'كشري', role: 'المساعد الرئيسي · تنسيق وتنفيذ', state: 'offline', x: 1, z: 3, tasks: [], chat: [], history: [] },
+      { id: 'barei',   name: 'برعي',  role: 'وكيل تنفيذ · Three.js والاستضافة', state: 'offline', x: 4, z: 1, tasks: [], chat: [], history: [] },
+      { id: 'muse',    name: 'موس',   role: 'وكيل تصميم وموشن · Muse', state: 'offline', x: 6, z: 4, tasks: [], chat: [], history: [] }
+    ],
+    updates: [
+      { id: uid(), ts: t(2, 36), agentId: 'koshary', state: 'done', text: 'بنى داشبورد الشركة: الأوضة، الكروت، الحالات، السجل، الشات، وإضافة وكيل.' },
+      { id: uid(), ts: t(2, 33), agentId: 'koshary', state: 'done', text: 'سلّم باك التصميم على واتساب: ٥ شاشات + الأيقونة.' },
+      { id: uid(), ts: t(19, 40, -1), agentId: 'barei', state: 'done', text: 'مواصفات الحركة والأيقونة وصلوا.' },
+      { id: uid(), ts: t(19, 39, -1), agentId: 'barei', state: 'done', text: 'باك التصميم وصل: أوضة أيزومترك، كارت وكيل، شارات، سجل، منطقة مدير.' },
+      { id: uid(), ts: t(18, 20, -1), agentId: 'barei', state: 'done', text: 'رشّح استضافة Cloudflare Free + D1.' }
+    ],
+    feedLimit: 8
+  };
+}
+
+/* ---------------- store ---------------- */
+let data = load();
+function load() {
+  try {
+    const raw = localStorage.getItem(KEY);
+    if (!raw) return seed();
+    const d = JSON.parse(raw);
+    if (!d || !Array.isArray(d.agents) || !d.agents.length) return seed();
+    d.updates = d.updates || [];
+    d.feedLimit = d.feedLimit || 8;
+    d.font = d.font === 'b' ? 'b' : 'a';
+    return d;
+  } catch (e) { return seed(); }
+}
+function save() {
+  try { localStorage.setItem(KEY, JSON.stringify(data)); }
+  catch (e) { toast('مقدرتش أحفظ على الجهاز'); }
+  const n = $('#storeNote');
+  if (n) n.textContent = 'محفوظ على الجهاز · آخر حفظ ' + iso(Date.now());
+}
+const agentById = id => data.agents.find(a => a.id === id);
+
+function pushUpdate(agentId, state, text) {
+  data.updates.unshift({ id: uid(), ts: Date.now(), agentId, state, text });
+  if (data.updates.length > 300) data.updates.length = 300;
+  const a = agentById(agentId);
+  if (a) { a.history.unshift({ id: uid(), ts: Date.now(), text }); if (a.history.length > 80) a.history.length = 80; }
+}
+
+/* ---------------- toast ---------------- */
+let toastT;
+function toast(msg) {
+  const el = $('#toast');
+  el.textContent = msg;
+  el.classList.add('show');
+  clearTimeout(toastT);
+  toastT = setTimeout(() => el.classList.remove('show'), 3000);
+}
+
+/* ---------------- rendering ---------------- */
+function badge(state, sm) {
+  const s = STATES[state] || STATES.offline;
+  return `<span class="badge ${s.cls}${sm ? ' sm' : ''}"><i class="dot"></i>${s.label}</span>`;
+}
+const initial = a => (a.name || '؟').trim().charAt(0);
+
+function cardHTML(a) {
+  const open = a.tasks.filter(t => !t.done).length;
+  const last = a.history[0] ? rel(a.history[0].ts) : '—';
+  return `
+  <article class="card" data-agent="${a.id}">
+    <div class="card-main">
+      <div class="avatar">${esc(initial(a))}</div>
+      <div class="card-text">
+        <h3 class="card-title">${esc(a.name)}</h3>
+        <p class="card-role">${esc(a.role || 'من غير دور محدد')}</p>
+      </div>
+      ${badge(a.state)}
+    </div>
+    <div class="meta">
+      <span><b class="num">${open}</b> ${open === 1 ? 'مهمة مفتوحة' : 'مهام مفتوحة'}</span>
+      <span>آخر تحديث <b class="num">${esc(last)}</b></span>
+    </div>
+    <div class="actions">
+      <button class="btn" data-act="open" data-id="${a.id}">تعديل</button>
+      <button class="btn" data-act="chat" data-id="${a.id}">الشات</button>
+      <button class="btn icon" data-act="open" data-id="${a.id}" aria-label="كل التفاصيل">···</button>
+    </div>
+  </article>`;
+}
+
+function renderCards() {
+  const html = data.agents.map(cardHTML).join('');
+  $('#officeCards').innerHTML = html;
+  $('#teamCards').innerHTML = html;
+  $('#teamCount').textContent = data.agents.length + ' وكلاء';
+}
+
+function renderStrip() {
+  const counts = {};
+  for (const a of data.agents) counts[a.state] = (counts[a.state] || 0) + 1;
+  const order = ['work', 'review', 'blocked', 'idle', 'done', 'offline'];
+  $('#stateStrip').innerHTML = order.filter(k => counts[k]).map(k =>
+    `<span class="strip-item"><i class="dot" style="width:8px;height:8px;border-radius:50%;background:${STATES[k].dot}"></i>${STATES[k].label} <b class="num">${counts[k]}</b></span>`
+  ).join('') || '<span class="strip-item">مفيش وكلاء لسه</span>';
+}
+
+function renderFeed() {
+  const list = data.updates.slice(0, data.feedLimit);
+  const el = $('#feedList');
+  if (!list.length) { el.innerHTML = '<div class="empty">مفيش تحديثات لسه</div>'; return; }
+  el.innerHTML = list.map(u => {
+    const a = agentById(u.agentId) || { name: '—' };
+    return `<div class="row">
+      <div class="av">${esc(initial(a))}</div>
+      <div class="body">
+        <div class="txt"><b>${esc(a.name)}</b> ${esc(u.text)}</div>
+        <div class="foot"><span class="time num" dir="ltr">${iso(u.ts)}</span>${badge(u.state, true)}</div>
+      </div>
+    </div>`;
+  }).join('');
+  $('#loadMore').hidden = data.updates.length <= data.feedLimit;
+}
+
+function renderManager() {
+  $('#addState').innerHTML = Object.entries(STATES).map(([k, v]) => `<option value="${k}">${v.label}</option>`).join('');
+  $('#addState').value = 'idle';
+  $$('#fontSeg .seg-btn').forEach(b => b.classList.toggle('is-on', b.dataset.font === data.font));
+  $('#storeNote').textContent = 'محفوظ على الجهاز · ' + data.agents.length + ' وكلاء و' + data.updates.length + ' تحديث';
+}
+
+function renderAll() {
+  document.documentElement.dataset.font = data.font;
+  renderCards(); renderStrip(); renderFeed(); renderManager();
+  if (office) office.setAgents(data.agents);
+  updateSub();
+}
+
+function updateSub() {
+  const n = data.agents.length;
+  $('#brandSub').textContent = n + ' وكلاء · كلهم في أوضة واحدة';
+  const note = $('#stateNote');
+  if (note) note.textContent = 'الحالات دي بتتظبط منك: اضغط على أي وكيل واختار حالته. الداشبورد مش متوصل بالوكلاء مباشرة، فأي حالة لسه ما اخترتهاش بتفضل «غير متصل».';
+}
+
+/* ---------------- office ---------------- */
+let office = null;
+function bootOffice() {
+  const stage = $('#officeStage');
+  const labelFont = () => getComputedStyle(document.documentElement).getPropertyValue('--font-display').trim().replace(/['"]/g, '') || 'sans-serif';
+  office = createOffice(stage, {
+    labelFont: labelFont(),
+    onSelect: id => openSheet(id, true)
+  });
+  if (!office) {
+    stage.querySelector('canvas')?.remove();
+    buildFallback();
+    $('#officeHint').textContent = 'الأوضة بنسخة خفيفة (من غير 3D على الجهاز ده) · اضغط على وكيل';
+    return;
+  }
+  office.setAgents(data.agents);
+}
+
+function buildFallback() {
+  const host = $('#officeFallback');
+  host.hidden = false;
+  const tw = 40, th = 20;
+  const iso = (x, z) => ({ x: (x - z) * (tw / 2), y: (x + z) * (th / 2) });
+  let tiles = '', tokens = '';
+  for (let x = 0; x < 8; x++) {
+    for (let z = 0; z < 6; z++) {
+      const p = [iso(x, z), iso(x + 1, z), iso(x + 1, z + 1), iso(x, z + 1)].map(q => q.x + ',' + q.y).join(' ');
+      tiles += `<polygon points="${p}" fill="${(x + z) % 2 ? '#0E2439' : '#0B1E31'}" stroke="#1E3A57" stroke-width="1"/>`;
+    }
+  }
+  for (const a of data.agents) {
+    const c = iso(a.x + 0.5, a.z + 0.5);
+    const col = STATES[a.state].dot.replace('var(--s-', '').replace(')', '');
+    const hex = { work: '#2ECC8F', review: '#F5B544', blocked: '#FF6B6B', idle: '#93A4B8', done: '#5AA9FF', off: '#7A8798' }[col] || '#7A8798';
+    tokens += `<g class="iso-agent" data-agent="${a.id}" style="cursor:pointer">
+      <circle cx="${c.x}" cy="${c.y}" r="13" fill="#0E1E33" stroke="${hex}" stroke-width="2.5"/>
+      <text x="${c.x}" y="${c.y + 4}" text-anchor="middle" font-family="var(--font-display)" font-weight="700" font-size="12" fill="#D9B44A">${esc(initial(a))}</text>
+      <text x="${c.x}" y="${c.y - 20}" text-anchor="middle" font-family="var(--font-text)" font-size="10" fill="#B9C4D3">${esc(a.name)}</text>
+    </g>`;
+  }
+  host.innerHTML = `<svg class="iso-svg" viewBox="-140 -20 300 190" width="300" height="190" role="img" aria-label="أوضة المكتب">
+    <g>${tiles}</g>${tokens}</svg>`;
+  host.onclick = e => {
+    const g = e.target.closest('[data-agent]');
+    if (g) openSheet(g.dataset.agent, true);
+  };
+}
+
+function refreshOfficeLabels() {
+  if (office) office.relabel();
+}
+
+/* ---------------- sheet ---------------- */
+let currentId = null;
+function openSheet(id, fromOffice) {
+  const a = agentById(id);
+  if (!a) return;
+  currentId = id;
+  if (office) office.setSelected(id);
+  $('#sheetName').textContent = a.name;
+  $('#sheetRole').textContent = a.role || 'من غير دور محدد';
+  $('#sheetAvatar').textContent = initial(a);
+  $('#stateChips').innerHTML = Object.entries(STATES).map(([k, v]) =>
+    `<button class="chip${a.state === k ? ' is-on' : ''}" data-state="${k}"><i class="dot" style="background:${v.dot}"></i>${v.label}</button>`
+  ).join('');
+  const ef = $('#editForm');
+  ef.elements.name.value = a.name;
+  ef.elements.role.value = a.role || '';
+  renderTasks(); renderChat(); renderHistory();
+  const wrap = $('#sheetWrap');
+  wrap.hidden = false;
+  requestAnimationFrame(() => wrap.classList.add('open'));
+  document.body.style.overflow = 'hidden';
+  document.body.classList.add('sheet-open');
+}
+
+function closeSheet() {
+  const wrap = $('#sheetWrap');
+  wrap.classList.add('closing');
+  wrap.classList.remove('open');
+  document.body.style.overflow = '';
+  document.body.classList.remove('sheet-open');
+  if (office) office.setSelected(null);
+  setTimeout(() => { wrap.hidden = true; wrap.classList.remove('closing'); currentId = null; }, 220);
+}
+
+function renderTasks() {
+  const a = agentById(currentId); if (!a) return;
+  const open = a.tasks.filter(t => !t.done);
+  $('#taskCount').textContent = open.length;
+  $('#taskList').innerHTML = a.tasks.length ? a.tasks.map(t => `
+    <div class="task${t.done ? ' done' : ''}" data-task="${t.id}">
+      <button class="box" data-tact="toggle" data-id="${t.id}" aria-label="خلّص">${t.done ? '✓' : ''}</button>
+      <span class="t-txt">${esc(t.title)}</span>
+      <button class="del" data-tact="del" data-id="${t.id}" aria-label="احذف">×</button>
+    </div>`).join('') : '<p class="note">مفيش مهام مفتوحة.</p>';
+}
+
+function renderChat() {
+  const a = agentById(currentId); if (!a) return;
+  $('#chatNote').textContent = 'قناة محلية: اللي بتكتبه بيتسجل على جهازك. مفيش اتصال مباشر بـ' + a.name + ' من الداشبورد، فالرسالة مش بتوصله.';
+  const box = $('#chatThread');
+  box.innerHTML = a.chat.length ? a.chat.map(m => {
+    if (m.from === 'sys') return `<div class="msg sys">${esc(m.text)}</div>`;
+    return `<div class="msg me"><span class="who">جوكر <span class="time num" dir="ltr">${iso(m.ts)}</span></span>${esc(m.text)}</div>`;
+  }).join('') : '<div class="msg sys">مفيش رسائل لسه.</div>';
+  box.scrollTop = box.scrollHeight;
+}
+
+function renderHistory() {
+  const a = agentById(currentId); if (!a) return;
+  $('#agentHistory').innerHTML = a.history.length ? a.history.slice(0, 8).map(h =>
+    `<div class="row"><div class="av">${esc(initial(a))}</div><div class="body"><div class="txt">${esc(h.text)}</div>
+     <div class="foot"><span class="time num" dir="ltr">${iso(h.ts)}</span></div></div></div>`
+  ).join('') : '<div class="empty">مفيش سجل للوكيل ده لسه</div>';
+}
+
+/* ---------------- actions ---------------- */
+function setState(id, st) {
+  const a = agentById(id); if (!a || !STATES[st] || a.state === st) return;
+  a.state = st;
+  pushUpdate(id, st, 'بقى «' + STATES[st].label + '».');
+  save(); renderAll();
+  if (currentId === id) {
+    $$('#stateChips .chip').forEach(c => c.classList.toggle('is-on', c.dataset.state === st));
+    renderHistory();
+  }
+  toast(a.name + ' → ' + STATES[st].label);
+}
+
+function addTask(title) {
+  const a = agentById(currentId); if (!a) return;
+  a.tasks.push({ id: uid(), title, done: false, ts: Date.now() });
+  pushUpdate(a.id, a.state, 'مهمة جديدة: «' + title + '».');
+  save(); renderTasks(); renderCards(); renderFeed(); renderStrip();
+}
+
+function toggleTask(tid) {
+  const a = agentById(currentId); if (!a) return;
+  const t = a.tasks.find(x => x.id === tid); if (!t) return;
+  t.done = !t.done;
+  pushUpdate(a.id, a.state, (t.done ? 'خلّص مهمة «' : 'رجّع مهمة «') + t.title + '».');
+  save(); renderTasks(); renderCards(); renderFeed(); renderStrip(); renderHistory();
+}
+
+function delTask(tid) {
+  const a = agentById(currentId); if (!a) return;
+  a.tasks = a.tasks.filter(x => x.id !== tid);
+  save(); renderTasks(); renderCards();
+}
+
+function sendChat(text) {
+  const a = agentById(currentId); if (!a) return;
+  a.chat.push({ id: uid(), ts: Date.now(), from: 'user', text });
+  if (!a.chatNoted) {
+    a.chat.push({ id: uid(), ts: Date.now(), from: 'sys', text: 'مفيش قناة توصيل لـ' + a.name + ' من هنا — الرسالة متسجلة على جهازك ومش هتوصله.' });
+    a.chatNoted = true;
+  }
+  save(); renderChat();
+}
+
+function addAgent(name, role, state) {
+  const slots = [];
+  for (let z = 0; z < 6; z++) for (let x = 0; x < 8; x++) slots.push({ x, z });
+  const used = new Set(data.agents.map(a => a.x + ',' + a.z));
+  const free = slots.filter(s => !used.has(s.x + ',' + s.z));
+  const pos = free.length ? free[Math.floor(free.length / 2)] : { x: Math.floor(Math.random() * 8), z: Math.floor(Math.random() * 6) };
+  const a = { id: uid(), name, role, state: state || 'idle', x: pos.x, z: pos.z, tasks: [], chat: [], history: [] };
+  data.agents.push(a);
+  pushUpdate(a.id, a.state, 'انضم للفريق كـ«' + (role || 'وكيل') + '».');
+  save(); renderAll();
+  if (!office) buildFallback();
+  toast('ضفنا ' + name);
+  return a;
+}
+
+function deleteAgent(id) {
+  const a = agentById(id); if (!a) return;
+  data.agents = data.agents.filter(x => x.id !== id);
+  data.updates = data.updates.filter(u => u.agentId !== id);
+  save(); renderAll(); closeSheet();
+  if (!office) buildFallback();
+  toast('اتشال ' + a.name);
+}
+
+/* ---------------- wiring ---------------- */
+function init() {
+  document.documentElement.dataset.font = data.font;
+  renderAll();
+  bootOffice();
+
+  // tabs
+  $$('.tab').forEach(t => t.addEventListener('click', () => {
+    $$('.tab').forEach(x => x.classList.toggle('is-active', x === t));
+    $$('.view').forEach(v => v.classList.toggle('is-active', v.id === 'view-' + t.dataset.view));
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }));
+  $$('[data-goto]').forEach(b => b.addEventListener('click', () => {
+    const target = b.dataset.goto;
+    $$('.tab').forEach(x => x.classList.toggle('is-active', x.dataset.view === target));
+    $$('.view').forEach(v => v.classList.toggle('is-active', v.id === 'view-' + target));
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }));
+
+  // cards
+  document.addEventListener('click', e => {
+    const card = e.target.closest('.card');
+    const token = e.target.closest('.token');
+    if (token) { openSheet(token.dataset.agent, true); return; }
+    if (card) {
+      const act = e.target.closest('[data-act]');
+      const id = card.dataset.agent;
+      openSheet(id, true);
+      if (act && act.dataset.act === 'chat') setTimeout(() => { $('#chatThread')?.scrollIntoView({ block: 'center', behavior: 'smooth' }); }, 280);
+    }
+  });
+
+  // sheet
+  $('#sheetClose').addEventListener('click', closeSheet);
+  $('#sheetBackdrop').addEventListener('click', closeSheet);
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && currentId) closeSheet(); });
+
+  $('#stateChips').addEventListener('click', e => {
+    const chip = e.target.closest('[data-state]');
+    if (chip && currentId) setState(currentId, chip.dataset.state);
+  });
+
+  $('#taskForm').addEventListener('submit', e => {
+    e.preventDefault();
+    const inp = e.target.elements.task;
+    const v = inp.value.trim();
+    if (!v) return;
+    addTask(v); inp.value = '';
+  });
+
+  $('#taskList').addEventListener('click', e => {
+    const b = e.target.closest('[data-tact]');
+    if (!b) return;
+    if (b.dataset.tact === 'toggle') toggleTask(b.dataset.id);
+    if (b.dataset.tact === 'del') delTask(b.dataset.id);
+  });
+
+  $('#chatForm').addEventListener('submit', e => {
+    e.preventDefault();
+    const inp = e.target.elements.msg;
+    const v = inp.value.trim();
+    if (!v) return;
+    sendChat(v); inp.value = '';
+  });
+
+  $('#editForm').addEventListener('submit', e => {
+    e.preventDefault();
+    const a = agentById(currentId); if (!a) return;
+    const name = e.target.elements.name.value.trim();
+    if (!name) return;
+    a.name = name; a.role = e.target.elements.role.value.trim();
+    pushUpdate(a.id, a.state, 'اتعدلت بياناته.');
+    save(); renderAll(); renderHistory();
+    $('#sheetName').textContent = a.name;
+    $('#sheetRole').textContent = a.role || 'من غير دور محدد';
+    $('#sheetAvatar').textContent = initial(a);
+    refreshOfficeLabels();
+    toast('اتحفظ التعديل');
+  });
+
+  $('#btnDelete').addEventListener('click', () => {
+    if (!currentId) return;
+    const a = agentById(currentId);
+    if (confirm('نحذف ' + a.name + ' من الفريق؟')) deleteAgent(currentId);
+  });
+
+  // manager: add agent
+  $('#addForm').addEventListener('submit', e => {
+    e.preventDefault();
+    const f = e.target;
+    const name = f.elements.name.value.trim();
+    const field = f.querySelector('.field');
+    if (!name) {
+      field.classList.add('invalid');
+      $('#addErr').hidden = false;
+      setTimeout(() => field.classList.remove('invalid'), 400);
+      return;
+    }
+    $('#addErr').hidden = true;
+    addAgent(name, f.elements.role.value.trim(), f.elements.state.value);
+    f.reset(); f.elements.state.value = 'idle';
+  });
+
+  // font switch
+  $('#fontSeg').addEventListener('click', e => {
+    const b = e.target.closest('[data-font]');
+    if (!b) return;
+    data.font = b.dataset.font;
+    document.documentElement.dataset.font = data.font;
+    $$('#fontSeg .seg-btn').forEach(x => x.classList.toggle('is-on', x.dataset.font === data.font));
+    save(); refreshOfficeLabels();
+    toast(data.font === 'a' ? 'الخطوط: أ' : 'الخطوط: ب');
+  });
+
+  // zoom
+  $('#zoomIn').addEventListener('click', () => office && office.setZoom(office.getZoom() + 0.12));
+  $('#zoomOut').addEventListener('click', () => office && office.setZoom(office.getZoom() - 0.12));
+
+  // feed
+  $('#loadMore').addEventListener('click', () => { data.feedLimit += 8; renderFeed(); });
+
+  // export / reset
+  $('#btnExport').addEventListener('click', () => {
+    const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = 'joker-company-' + new Date().toISOString().slice(0, 10) + '.json';
+    a.click(); URL.revokeObjectURL(a.href);
+    toast('نزلت نسخة');
+  });
+  $('#btnReset').addEventListener('click', () => {
+    if (!confirm('نرجّع البيانات الأصلية ونمسح اللي ضفته؟')) return;
+    data = seed(); save(); renderAll();
+    if (!office) buildFallback();
+    toast('رجعت البيانات الأصلية');
+  });
+
+  $('#btnSettings').addEventListener('click', () => {
+    $$('.tab').forEach(x => x.classList.toggle('is-active', x.dataset.view === 'manager'));
+    $$('.view').forEach(v => v.classList.toggle('is-active', v.id === 'view-manager'));
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  });
+
+  // fonts for 3D labels
+  if (document.fonts && document.fonts.ready) {
+    document.fonts.ready.then(() => refreshOfficeLabels());
+  }
+  setInterval(() => { if (!currentId) return; }, 60000);
+}
+
+init();
+window.__app = { get data() { return data; }, addAgent, setState, openSheet, agentById };
+window.__office = office;
+
+})();
+</script>
+</body>
+</html>
