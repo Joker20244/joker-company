@@ -339,11 +339,8 @@ body.sheet-open .toast.show{transform:translate(-50%,0)}
 .conv-composer .btn{flex:0 0 auto}
 @media (min-width:640px){ .conv-body{min-height:52vh} .conv-composer{bottom:12px} }
 @media (min-width:640px){
-  .sheet-scroll{scrollbar-width:thin;scrollbar-color:#2C4665 transparent}
-  .sheet-scroll::-webkit-scrollbar{width:8px}
-  .sheet-scroll::-webkit-scrollbar-track{background:transparent}
-  .sheet-scroll::-webkit-scrollbar-thumb{background:#2C4665;border-radius:999px}
-  .sheet-scroll::-webkit-scrollbar-thumb:hover{background:#3A5B82}
+  .sheet-scroll{scrollbar-width:none;-ms-overflow-style:none}
+  .sheet-scroll::-webkit-scrollbar{width:0;height:0}
 }
 
 .live-dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--s-work);margin-inline-end:5px;vertical-align:middle}
