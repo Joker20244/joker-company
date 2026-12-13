@@ -221,7 +221,6 @@ select{appearance:none;-webkit-appearance:none;padding-left:38px;
 .task.done .t-txt{color:var(--text3);text-decoration:line-through}
 .task .del{color:var(--text3);font-size:16px;padding:0 4px}
 .task-add,.chat-add{display:flex;gap:8px}
-.chat-add{position:sticky;bottom:0;z-index:6;background:var(--surface2);padding:8px 0 4px;margin-bottom:-4px}
 .task-add input,.chat-add input{height:44px;font-size:15px}
 
 .chat{display:flex;flex-direction:column;gap:8px;overflow:visible;margin-bottom:10px;padding:2px}
@@ -1328,8 +1327,11 @@ function renderTasks() {
     </div>`).join('') : '<p class="note">مفيش مهام مفتوحة.</p>';
 }
 
+let chatSig = '';
 function renderChat() {
   const a = agentById(currentId); if (!a) return;
+  const sig = a.id + ':' + a.chat.length;
+  const grew = sig !== chatSig; chatSig = sig;
   const lastReal = [...a.chat].reverse().find(m => m.from === 'real');
   const note = $('#chatNote');
   if (apiState === 'down') {
@@ -1346,7 +1348,10 @@ function renderChat() {
     if (m.from === 'model') return `<div class="msg them"><span class="who">${esc(a.name)} · موديل <span class="time num" dir="ltr">${iso(m.ts)}</span></span>${esc(m.text)}</div>`;
     return `<div class="msg me"><span class="who">جوكر <span class="time num" dir="ltr">${iso(m.ts)}</span></span>${esc(m.text)}</div>`;
   }).join('') : '<div class="msg sys">مفيش رسائل لسه.</div>';
-  box.scrollTop = box.scrollHeight;
+  if (grew && !$('#sheetWrap').hidden) {
+    const f = $('#chatForm');
+    if (f) f.scrollIntoView({ block: 'end', behavior: 'smooth' });
+  }
 }
 
 function renderHistory() {
@@ -1583,7 +1588,7 @@ function init() {
       const act = e.target.closest('[data-act]');
       const id = card.dataset.agent;
       openSheet(id, true);
-      if (act && act.dataset.act === 'chat') setTimeout(() => { $('#chatThread')?.scrollIntoView({ block: 'center', behavior: 'smooth' }); }, 280);
+      if (act && act.dataset.act === 'chat') setTimeout(() => { ($('#chatForm') || $('#chatThread'))?.scrollIntoView({ block: 'end', behavior: 'smooth' }); }, 280);
     }
   });
 
